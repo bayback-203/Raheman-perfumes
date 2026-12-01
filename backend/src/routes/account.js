@@ -5,7 +5,8 @@ import { asyncHandler } from '../middleware/asyncHandler.js'
 import { requireCustomer } from '../middleware/auth.js'
 import * as customers from '../services/customers.js'
 import * as orders from '../services/orders.js'
-import { publicAddress } from '../lib/views.js'
+import * as reviews from '../services/reviews.js'
+import { publicAddress, publicReview } from '../lib/views.js'
 
 /**
  * The signed-in shopper's own account.
@@ -179,6 +180,42 @@ router.put(
   asyncHandler(async (req, res) => {
     const ids = await customers.setWishlist(req.auth.customer, req.body.productIds)
     res.json({ productIds: ids.map(String) })
+  }),
+)
+
+/* ────────────────────────────────────────────────────────── reviews ──── */
+
+router.get(
+  '/reviews',
+  asyncHandler(async (req, res) => {
+    res.json(await reviews.forCustomer(req.auth.customer._id))
+  }),
+)
+
+router.get(
+  '/reviews/eligibility/:slug',
+  asyncHandler(async (req, res) => {
+    res.json(await reviews.eligibility(req.auth.customer._id, req.params.slug))
+  }),
+)
+
+router.post(
+  '/reviews',
+  validate(
+    'body',
+    z
+      .object({
+        product: z.string().trim().min(1, 'Product is required.'),
+        rating: z.coerce.number().int().min(1).max(5),
+        title: z.string().trim().max(120).optional().default(''),
+        body: z.string().trim().min(5, 'Please write at least 5 characters for your review.').max(2000),
+        photoIds: z.array(z.string()).max(4).optional().default([]),
+      })
+      .strip(),
+  ),
+  asyncHandler(async (req, res) => {
+    const row = await reviews.create(req.body, { customer: req.auth.customer })
+    res.status(201).json({ review: publicReview(row) })
   }),
 )
 

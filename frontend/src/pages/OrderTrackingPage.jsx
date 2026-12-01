@@ -501,9 +501,13 @@ export function OrderTrackingPage() {
                             : 'Order Confirmed'}
                   </p>
                   <p className="mt-1 text-sm font-bold text-brand-charcoal">
-                    Delivery Estimate:{' '}
+                    {tracking.status === 'Delivered' ? 'Delivered On: ' : 'Delivery Estimate: '}
                     <span className="font-semibold text-brand-muted">
-                      {tracking.expectedDelivery || 'Standard (3-5 business days)'}
+                      {tracking.status === 'Delivered'
+                        ? deliveredEvent?.timestamp
+                          ? shortDate(deliveredEvent.timestamp)
+                          : 'Delivered'
+                        : tracking.expectedDelivery || 'Standard (3-5 business days)'}
                     </span>
                   </p>
                 </div>
@@ -635,29 +639,31 @@ export function OrderTrackingPage() {
                     </div>
                   </div>
 
-                  {/* Right Side: Track Package Button */}
-                  <div className="shrink-0 flex items-center justify-end">
-                    {getCourierTrackingUrl(tracking.courier, tracking.awb) ? (
-                      <a
-                        href={getCourierTrackingUrl(tracking.courier, tracking.awb)}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-2 rounded bg-[#18538A] px-6 py-2.5 text-xs font-bold uppercase tracking-wider text-white shadow-sm transition hover:bg-[#12416E]"
-                      >
-                        <Icon name="truck" className="h-4 w-4" />
-                        Track with {tracking.courier || 'Courier'}
-                      </a>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={() => setShowScanHistory(!showScanHistory)}
-                        className="inline-flex items-center gap-2 rounded bg-[#18538A] px-6 py-2.5 text-xs font-bold uppercase tracking-wider text-white shadow-sm transition hover:bg-[#12416E]"
-                      >
-                        <Icon name="scan" className="h-4 w-4" />
-                        {showScanHistory ? 'Hide Checkpoints' : 'View Checkpoints'}
-                      </button>
-                    )}
-                  </div>
+                  {/* Right Side: Track Package Button (hidden once order is Delivered) */}
+                  {tracking.status !== 'Delivered' && (
+                    <div className="shrink-0 flex items-center justify-end">
+                      {getCourierTrackingUrl(tracking.courier, tracking.awb) ? (
+                        <a
+                          href={getCourierTrackingUrl(tracking.courier, tracking.awb)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-2 rounded bg-[#18538A] px-6 py-2.5 text-xs font-bold uppercase tracking-wider text-white shadow-sm transition hover:bg-[#12416E]"
+                        >
+                          <Icon name="truck" className="h-4 w-4" />
+                          Track with {tracking.courier || 'Courier'}
+                        </a>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => setShowScanHistory(!showScanHistory)}
+                          className="inline-flex items-center gap-2 rounded bg-[#18538A] px-6 py-2.5 text-xs font-bold uppercase tracking-wider text-white shadow-sm transition hover:bg-[#12416E]"
+                        >
+                          <Icon name="scan" className="h-4 w-4" />
+                          {showScanHistory ? 'Hide Checkpoints' : 'View Checkpoints'}
+                        </button>
+                      )}
+                    </div>
+                  )}
                 </div>
               </div>
 
@@ -747,7 +753,7 @@ export function OrderTrackingPage() {
                                 Buy Again
                               </button>
                               <Link
-                                to={`/product/${item.slug}`}
+                                to={`/product/${item.slug}?tab=reviews#write-review`}
                                 className="inline-flex items-center justify-center rounded border border-brand-border bg-white px-3 py-1.5 text-[11px] font-semibold text-brand-charcoal transition hover:bg-neutral-50"
                               >
                                 Write a Review

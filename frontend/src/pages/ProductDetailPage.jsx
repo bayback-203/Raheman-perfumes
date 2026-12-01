@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { NAV_TRANSITION, Link, useNavigate, useParams } from '@/components/ui/AppLink'
 import cn from '@/lib/cn'
 import { formatPrice, discountPercent, formatDate, initials } from '@/lib/format'
+import useAuthStore from '@/store/authStore'
 import useCartStore from '@/store/cartStore'
 import useWishlistStore from '@/store/wishlistStore'
 import useUiStore, { toast } from '@/store/uiStore'
@@ -82,13 +84,20 @@ function ReviewCard({ review }) {
 
 export function ProductDetailPage() {
   const { slug } = useParams()
+  const [searchParams] = useSearchParams()
   const navigate = useNavigate()
+  const user = useAuthStore((state) => state.user)
   const [bundle, setBundle] = useState(null)
   const [loading, setLoading] = useState(true)
   const [volume, setVolume] = useState(null)
   const [quantity, setQuantity] = useState(1)
-  const [tab, setTab] = useState('description')
+  const [tab, setTab] = useState(() => (searchParams.get('tab') === 'reviews' ? 'reviews' : 'description'))
   const [activeImage, setActiveImage] = useState(0)
+  const [eligibility, setEligibility] = useState({ canReview: false, hasReviewed: false, delivered: false })
+  const [revRating, setRevRating] = useState(5)
+  const [revTitle, setRevTitle] = useState('')
+  const [revBody, setRevBody] = useState('')
+  const [revBusy, setRevBusy] = useState(false)
   const lastAddRef = useRef(0)
   const buyingRef = useRef(false)
 
@@ -118,7 +127,7 @@ export function ProductDetailPage() {
       setBundle(data)
       setVolume(data?.product?.volumes?.[0]?.size ?? null)
       setQuantity(1)
-      setTab('description')
+      setTab(searchParams.get('tab') === 'reviews' ? 'reviews' : 'description')
       setActiveImage(0)
       setLoading(false)
       if (data?.product) trackView(data.product.id)
@@ -127,6 +136,67 @@ export function ProductDetailPage() {
       cancelled = true
     }
   }, [slug, trackView])
+
+  useEffect(() => {
+    if (!slug || !user) {
+      setEligibility({ canReview: false, hasReviewed: false, delivered: false })
+      return
+    }
+    let cancelled = false
+    productService
+      .reviewEligibility(slug)
+      .then((res) => {
+        if (!cancelled && res) setEligibility(res)
+      })
+      .catch(() => {
+        if (!cancelled) setEligibility({ canReview: false, hasReviewed: false, delivered: false })
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [slug, user])
+
+  const handleReviewSubmit = async (e) => {
+    e.preventDefault()
+    if (revBody.trim().length < 5) {
+      toast({ title: 'Please write at least 5 characters', tone: 'error' })
+      return
+    }
+    setRevBusy(true)
+    try {
+      const created = await productService.submitReview({
+        product: slug,
+        rating: revRating,
+        title: revTitle.trim(),
+        body: revBody.trim(),
+      })
+      toast({ title: 'Review published', description: 'Thank you for sharing your review!' })
+      setRevTitle('')
+      setRevBody('')
+      setRevRating(5)
+      setEligibility((prev) => ({ ...prev, canReview: false, hasReviewed: true }))
+      if (created?.review) {
+        setBundle((prev) =>
+          prev
+            ? {
+                ...prev,
+                reviews: [created.review, ...(prev.reviews ?? [])],
+                product: prev.product
+                  ? {
+                      ...prev.product,
+                      reviewCount: (prev.product.reviewCount ?? 0) + 1,
+                    }
+                  : prev.product,
+              }
+            : prev,
+        )
+      }
+    } catch (err) {
+      toast({ title: err?.message || 'Could not submit review', tone: 'error' })
+    } finally {
+      setRevBusy(false)
+    }
+  }
 
   const variant = useMemo(
     () => product?.volumes?.find((entry) => entry.size === volume) ?? product?.volumes?.[0],
@@ -726,7 +796,77 @@ export function ProductDetailPage() {
                 </div>
               </div>
 
-              <div>
+              <div id="write-review" className="space-y-6">
+                {!user ? (
+                  <div className="card-surface flex flex-wrap items-center justify-between gap-4 p-5">
+                    <div>
+                      <p className="text-body-md font-semibold text-brand-charcoal">Bought this fragrance?</p>
+                      <p className="text-body-sm text-brand-muted">
+                        Sign in to write a verified review after your order is delivered.
+                      </p>
+                    </div>
+                    <Button variant="outline" size="sm" to="/signin">
+                      Sign In to Review
+                    </Button>
+                  </div>
+                ) : eligibility.canReview ? (
+                  <form onSubmit={handleReviewSubmit} className="card-surface space-y-4 p-5 sm:p-6">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <h3 className="text-body-md font-semibold text-brand-charcoal">Write a Review</h3>
+                        <p className="text-body-xs text-brand-muted">Verified Buyer · Delivered Order</p>
+                      </div>
+                      <div className="flex items-center gap-1">
+                        {[1, 2, 3, 4, 5].map((star) => (
+                          <button
+                            key={star}
+                            type="button"
+                            onClick={() => setRevRating(star)}
+                            aria-label={`Rate ${star} stars`}
+                            className="p-0.5 transition hover:scale-110"
+                          >
+                            <Icon
+                              name="star"
+                              filled={star <= revRating}
+                              className={cn(
+                                'h-5 w-5',
+                                star <= revRating ? 'fill-brand-gold text-brand-goldDark' : 'text-brand-border',
+                              )}
+                            />
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                    <input
+                      type="text"
+                      value={revTitle}
+                      onChange={(e) => setRevTitle(e.target.value)}
+                      placeholder="Review headline (optional)"
+                      className="field"
+                    />
+                    <textarea
+                      required
+                      rows={3}
+                      value={revBody}
+                      onChange={(e) => setRevBody(e.target.value)}
+                      placeholder="Share your thoughts on scent, longevity, and projection..."
+                      className="field min-h-[88px] resize-y"
+                    />
+                    <Button type="submit" variant="primary" size="sm" loading={revBusy}>
+                      Submit Review
+                    </Button>
+                  </form>
+                ) : eligibility.hasReviewed ? (
+                  <div className="card-surface flex items-center gap-3 border-emerald-200 bg-emerald-50/60 p-4 text-body-sm text-emerald-900">
+                    <Icon name="check" className="h-4 w-4 shrink-0 text-emerald-700" />
+                    <span>Thank you! You have already submitted a verified review for this fragrance.</span>
+                  </div>
+                ) : (
+                  <div className="card-surface p-4 text-body-sm text-brand-muted">
+                    Verified reviews can be submitted once an order containing this fragrance is delivered.
+                  </div>
+                )}
+
                 {reviews.length === 0 ? (
                   <EmptyState
                     icon="star"

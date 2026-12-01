@@ -19,12 +19,15 @@ import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { ORDER_STATUS, formatOrderStatus } from '@/data/account'
 import { AddressFields, districtsMatch } from '@/components/ui/AddressFields'
 import { pincodeDetails } from '@/services/postalApi'
+import { productService } from '@/services/productService'
+import { Rating } from '@/components/ui/Rating'
 import { useCatalogueStore } from '@/store/catalogueStore'
 
 const NAV_GROUPS = [
   [
     { id: 'overview', label: 'Overview', icon: 'grid' },
     { id: 'orders', label: 'My Orders', icon: 'package' },
+    { id: 'reviews', label: 'My Reviews', icon: 'star' },
   ],
   [
     { id: 'profile', label: 'Personal Information', icon: 'user' },
@@ -382,34 +385,57 @@ function OrdersTab() {
                     </div>
                   )}
 
-                  {(order.courier || order.awb || order.tracking?.courier || order.tracking?.awb) && (
-                    <div className="flex flex-wrap items-center justify-between gap-2 border-t border-brand-border bg-emerald-50/70 px-5 py-3 text-emerald-950">
-                      <div className="flex items-center gap-2.5">
-                        <Icon name="truck" className="h-4 w-4 shrink-0 text-emerald-700" />
-                        <span className="text-body-sm font-medium">
-                          Shipped via <strong>{order.courier || order.tracking?.courier || 'Courier Partner'}</strong>
-                          {(order.awb || order.tracking?.awb || order.trackingId) && (
-                            <>
-                              {' '}· Tracking Ref / AWB: <strong className="font-mono">{order.awb || order.tracking?.awb || order.trackingId}</strong>
-                            </>
-                          )}
-                        </span>
+                  {order.status !== 'Delivered' &&
+                    (order.courier || order.awb || order.tracking?.courier || order.tracking?.awb) && (
+                      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-brand-border bg-emerald-50/70 px-5 py-3 text-emerald-950">
+                        <div className="flex items-center gap-2.5">
+                          <Icon name="truck" className="h-4 w-4 shrink-0 text-emerald-700" />
+                          <span className="text-body-sm font-medium">
+                            Shipped via <strong>{order.courier || order.tracking?.courier || 'Courier Partner'}</strong>
+                            {(order.awb || order.tracking?.awb || order.trackingId) && (
+                              <>
+                                {' '}· Tracking Ref / AWB:{' '}
+                                <strong className="font-mono">{order.awb || order.tracking?.awb || order.trackingId}</strong>
+                              </>
+                            )}
+                          </span>
+                        </div>
+                        <Link
+                          to={`/track-order?order=${order.id}`}
+                          className="text-label-sm font-bold uppercase tracking-wider text-emerald-800 underline-offset-2 hover:underline"
+                        >
+                          Track Live →
+                        </Link>
                       </div>
-                      <Link
-                        to={`/track-order?order=${order.id}`}
-                        className="text-label-sm font-bold uppercase tracking-wider text-emerald-800 underline-offset-2 hover:underline"
-                      >
-                        Track Live →
-                      </Link>
-                    </div>
-                  )}
+                    )}
 
                   <div className="flex flex-wrap items-center gap-3 border-t border-brand-border px-5 py-4">
-                    {order.canTrack && (
-                      <Button variant="outline" size="sm" to={`/track-order?order=${order.id}`}>
-                        <Icon name="truck" className="h-3.5 w-3.5" />
-                        Track Order
-                      </Button>
+                    {order.status === 'Delivered' ? (
+                      <>
+                        <Button variant="outline" size="sm" to={`/track-order?order=${order.id}`}>
+                          <Icon name="package" className="h-3.5 w-3.5" />
+                          Order Details
+                        </Button>
+                        <Button
+                          variant="primary"
+                          size="sm"
+                          to={
+                            order.items?.[0]?.slug
+                              ? `/product/${order.items[0].slug}?tab=reviews#write-review`
+                              : '/account?tab=reviews'
+                          }
+                        >
+                          <Icon name="star" className="h-3.5 w-3.5" />
+                          Write a Review
+                        </Button>
+                      </>
+                    ) : (
+                      order.canTrack && (
+                        <Button variant="outline" size="sm" to={`/track-order?order=${order.id}`}>
+                          <Icon name="truck" className="h-3.5 w-3.5" />
+                          Track Order
+                        </Button>
+                      )
                     )}
                     <Button
                       variant="ghost"
@@ -1096,6 +1122,214 @@ function PreferencesTab({ onOpenVerify }) {
   )
 }
 
+function ReviewsTab() {
+  const [data, setData] = useState({ reviews: [], pendingProducts: [] })
+  const [loading, setLoading] = useState(true)
+  const [activeSlug, setActiveSlug] = useState(null)
+  const [rating, setRating] = useState(5)
+  const [title, setTitle] = useState('')
+  const [body, setBody] = useState('')
+  const [busy, setBusy] = useState(false)
+
+  const load = async () => {
+    setLoading(true)
+    try {
+      const res = await productService.myReviews()
+      setData({ reviews: res?.reviews ?? [], pendingProducts: res?.pendingProducts ?? [] })
+    } catch {
+      setData({ reviews: [], pendingProducts: [] })
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  useEffect(() => {
+    load()
+  }, [])
+
+  const submit = async (e, product) => {
+    e.preventDefault()
+    if (body.trim().length < 5) {
+      toast({ title: 'Please write at least 5 characters', tone: 'error' })
+      return
+    }
+    setBusy(true)
+    try {
+      await productService.submitReview({
+        product: product.slug || product.productId,
+        rating,
+        title: title.trim(),
+        body: body.trim(),
+      })
+      toast({ title: 'Review submitted', description: `Thank you for reviewing ${product.name}!` })
+      setActiveSlug(null)
+      setRating(5)
+      setTitle('')
+      setBody('')
+      await load()
+    } catch (err) {
+      toast({ title: err?.message || 'Could not submit review', tone: 'error' })
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <div>
+      <TabHeader
+        icon="star"
+        title="My Reviews"
+        description="Rate and review fragrances from your delivered orders."
+      />
+
+      <div className="space-y-8 p-6 sm:p-8">
+        {loading ? (
+          <p className="text-body-sm text-brand-muted">Loading your reviews…</p>
+        ) : (
+          <>
+            {data.pendingProducts.length > 0 && (
+              <div>
+                <h2 className="text-label-md font-bold uppercase tracking-widest text-brand-charcoal">
+                  Delivered &amp; Ready for Review ({data.pendingProducts.length})
+                </h2>
+                <ul className="mt-4 space-y-4">
+                  {data.pendingProducts.map((item) => {
+                    const isOpen = activeSlug === (item.slug || item.productId)
+                    return (
+                      <li key={item.productId} className="rounded-lg border border-brand-border bg-white/60 p-4 sm:p-5">
+                        <div className="flex flex-wrap items-center justify-between gap-4">
+                          <div className="flex items-center gap-3.5">
+                            <span className="w-12 shrink-0">
+                              <FlaconStage
+                                tier={item.tier || 'Inspired'}
+                                seed={item.slug}
+                                label={item.name}
+                                image={productImage({ images: item.image ? [item.image] : [] })}
+                                compact
+                              />
+                            </span>
+                            <div>
+                              <Link
+                                to={`/product/${item.slug}`}
+                                className="text-body-md font-semibold text-brand-charcoal hover:text-brand-goldDark"
+                              >
+                                {item.name}
+                              </Link>
+                              <p className="text-body-xs text-brand-muted">
+                                Order {item.orderNumber} · Delivered
+                              </p>
+                            </div>
+                          </div>
+                          <Button
+                            variant={isOpen ? 'outline' : 'primary'}
+                            size="sm"
+                            onClick={() => {
+                              setActiveSlug(isOpen ? null : item.slug || item.productId)
+                              setRating(5)
+                              setTitle('')
+                              setBody('')
+                            }}
+                          >
+                            {isOpen ? 'Cancel' : 'Write a Review'}
+                          </Button>
+                        </div>
+
+                        {isOpen && (
+                          <form onSubmit={(e) => submit(e, item)} className="mt-4 space-y-3 border-t border-brand-border pt-4">
+                            <div>
+                              <span className="mb-1.5 block text-label-sm font-bold uppercase text-brand-muted">
+                                Your Rating
+                              </span>
+                              <div className="flex items-center gap-1.5">
+                                {[1, 2, 3, 4, 5].map((star) => (
+                                  <button
+                                    key={star}
+                                    type="button"
+                                    onClick={() => setRating(star)}
+                                    aria-label={`Rate ${star} stars`}
+                                    className="p-0.5 transition hover:scale-110"
+                                  >
+                                    <Icon
+                                      name="star"
+                                      filled={star <= rating}
+                                      className={cn(
+                                        'h-6 w-6',
+                                        star <= rating ? 'fill-brand-gold text-brand-goldDark' : 'text-brand-border',
+                                      )}
+                                    />
+                                  </button>
+                                ))}
+                              </div>
+                            </div>
+                            <Input
+                              label="Review Title (Optional)"
+                              value={title}
+                              onChange={(e) => setTitle(e.target.value)}
+                              placeholder="e.g. Long lasting & compliments all day"
+                            />
+                            <div>
+                              <label className="field-label">Your Review *</label>
+                              <textarea
+                                required
+                                rows={3}
+                                value={body}
+                                onChange={(e) => setBody(e.target.value)}
+                                placeholder="Share how the scent, projection, and longevity felt to you..."
+                                className="field min-h-[88px] resize-y"
+                              />
+                            </div>
+                            <Button type="submit" variant="primary" size="sm" loading={busy}>
+                              Submit Review
+                            </Button>
+                          </form>
+                        )}
+                      </li>
+                    )
+                  })}
+                </ul>
+              </div>
+            )}
+
+            <div>
+              <h2 className="text-label-md font-bold uppercase tracking-widest text-brand-charcoal">
+                Your Submitted Reviews ({data.reviews.length})
+              </h2>
+              {data.reviews.length === 0 ? (
+                <p className="mt-4 rounded-lg border border-brand-border/70 bg-white/40 px-4 py-5 text-body-sm text-brand-muted">
+                  {data.pendingProducts.length > 0
+                    ? 'Select a delivered fragrance above to write your first review.'
+                    : 'You can review fragrances once your order is delivered.'}
+                </p>
+              ) : (
+                <ul className="mt-4 space-y-3">
+                  {data.reviews.map((rev) => (
+                    <li key={rev.id} className="rounded-lg border border-brand-border bg-white/55 p-4 sm:p-5">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <Link
+                          to={`/product/${rev.productSlug}`}
+                          className="text-body-md font-semibold text-brand-charcoal hover:text-brand-goldDark"
+                        >
+                          {rev.productName}
+                        </Link>
+                        <Rating value={rev.rating} size="sm" showValue={false} />
+                      </div>
+                      {rev.title && <p className="mt-2 font-semibold text-brand-charcoal">{rev.title}</p>}
+                      <p className="mt-1 text-body-sm text-brand-muted">{rev.body}</p>
+                      <p className="mt-2 text-body-xs text-brand-muted">
+                        Reviewed on {formatDate(rev.date)} · Verified Buyer
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </>
+        )}
+      </div>
+    </div>
+  )
+}
+
 export function AccountPage() {
   useDocumentTitle('My Account')
 
@@ -1313,6 +1547,7 @@ export function AccountPage() {
         <section className="overflow-hidden rounded-xl border border-brand-border bg-white shadow-card">
           {tab === 'overview' && <OverviewTab onTab={setTab} />}
           {tab === 'orders' && <OrdersTab />}
+          {tab === 'reviews' && <ReviewsTab />}
           {tab === 'profile' && <ProfileTab onOpenVerify={handleOpenVerifyModal} />}
           {tab === 'rewards' && <RewardsTab />}
           {tab === 'addresses' && <AddressesTab />}

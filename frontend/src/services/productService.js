@@ -29,6 +29,9 @@ export const productService = {
   coupons: () => api.get('/coupons'),
   pricing: () => api.get('/pricing'),
   showcase: () => api.get('/showcase'),
+  myReviews: () => api.get('/account/reviews'),
+  reviewEligibility: (slug) => api.get(`/account/reviews/eligibility/${encodeURIComponent(slug)}`),
+  submitReview: (payload) => api.post('/account/reviews', payload),
 }
 
 /**
