@@ -293,7 +293,7 @@ export function Header() {
                 >
                   {suggestions.length === 0 ? (
                     <p className="px-4 py-5 text-body-sm text-brand-muted">
-                      No fragrance matches “{query.trim()}”. Try a note like <em>oud</em> or <em>bergamot</em>.
+                      No fragrance matches “{query.trim()}”.
                     </p>
                   ) : (
                     <>

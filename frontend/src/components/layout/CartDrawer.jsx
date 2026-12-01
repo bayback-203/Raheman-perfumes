@@ -186,7 +186,6 @@ export function CartDrawer() {
           <EmptyState
             icon="bag"
             title="Your bag is empty"
-            description="Explore the catalogue and add a fragrance to begin."
             actionLabel="Browse Fragrances"
             actionTo="/shop"
             className="py-10"

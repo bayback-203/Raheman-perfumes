@@ -31,7 +31,6 @@ export function CombosPage() {
         loading={loading}
         emptyImage="/states/state-combos-coming.png"
         emptyTitle="Curated Combo Sets Coming Soon"
-        emptyDescription="Exclusive 2-perfume combo gift sets are being prepared by our perfumers."
         lockTier
       />
     </>

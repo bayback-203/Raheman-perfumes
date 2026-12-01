@@ -542,29 +542,29 @@ function OrdersTab() {
         )}
       </Modal>
     </div>
-  )
+      )
 }
 
-/** Personal Information panel matching the clean reference structure. */
-function ProfileTab({ onOpenVerify }) {
+      /** Personal Information panel matching the clean reference structure. */
+      function ProfileTab({onOpenVerify}) {
   const user = useAuthStore((state) => state.user)
   const updateProfile = useAuthStore((state) => state.updateProfile)
 
-  const initialNames = splitName(user?.name)
-  const [draft, setDraft] = useState({
-    firstName: user?.firstName ?? initialNames.firstName,
-    lastName: user?.lastName ?? initialNames.lastName,
-    phone: user?.phone ?? '',
-    city: user?.city ?? '',
+      const initialNames = splitName(user?.name)
+      const [draft, setDraft] = useState({
+        firstName: user?.firstName ?? initialNames.firstName,
+      lastName: user?.lastName ?? initialNames.lastName,
+      phone: user?.phone ?? '',
+      city: user?.city ?? '',
   })
-  const [errors, setErrors] = useState({})
-  const [saving, setSaving] = useState(false)
-  const savingRef = useRef(false)
+      const [errors, setErrors] = useState({ })
+      const [saving, setSaving] = useState(false)
+      const savingRef = useRef(false)
 
   useEffect(() => {
     const names = splitName(user?.name)
-    setDraft({
-      firstName: user?.firstName ?? names.firstName,
+      setDraft({
+        firstName: user?.firstName ?? names.firstName,
       lastName: user?.lastName ?? names.lastName,
       phone: user?.phone ?? '',
       city: user?.city ?? '',
@@ -572,30 +572,30 @@ function ProfileTab({ onOpenVerify }) {
   }, [user?.id, user?.name, user?.firstName, user?.lastName, user?.phone, user?.city])
 
   const save = async (event) => {
-    event.preventDefault()
+        event.preventDefault()
     if (savingRef.current) return
 
-    const next = {}
-    const first = draft.firstName.trim()
-    const last = draft.lastName.trim()
-    const fullName = [first, last].filter(Boolean).join(' ')
-    if (!first) next.firstName = 'Enter your first name.'
-    if (!draft.phone.trim() || !/^[+]?[\d\s-]{10,15}$/.test(draft.phone.trim())) {
-      next.phone = 'Mobile number is required (10 digits).'
-    }
-    if (!draft.city.trim()) {
-      next.city = 'City is required.'
-    }
-    setErrors(next)
+      const next = { }
+      const first = draft.firstName.trim()
+      const last = draft.lastName.trim()
+      const fullName = [first, last].filter(Boolean).join(' ')
+      if (!first) next.firstName = 'Enter your first name.'
+      if (!draft.phone.trim() || !/^[+]?[\d\s-]{10, 15}$/.test(draft.phone.trim())) {
+        next.phone = 'Mobile number is required (10 digits).'
+      }
+      if (!draft.city.trim()) {
+        next.city = 'City is required.'
+      }
+      setErrors(next)
     if (Object.keys(next).length > 0) return
 
-    savingRef.current = true
-    setSaving(true)
-    try {
+      savingRef.current = true
+      setSaving(true)
+      try {
       const result = await updateProfile({
         name: fullName,
-        phone: draft.phone.trim(),
-        city: draft.city.trim(),
+      phone: draft.phone.trim(),
+      city: draft.city.trim(),
       })
       if (result?.ok) {
         toast({ title: 'Personal information updated' })
@@ -603,232 +603,232 @@ function ProfileTab({ onOpenVerify }) {
         toast({ title: 'Could not save profile', description: result?.message, tone: 'error' })
       }
     } finally {
-      savingRef.current = false
+        savingRef.current = false
       setSaving(false)
     }
   }
 
-  return (
-    <div>
-      <PanelBanner
-        icon="shield"
-        title="Personal Information"
-      />
+      return (
+      <div>
+        <PanelBanner
+          icon="shield"
+          title="Personal Information"
+        />
 
-      <form onSubmit={save} className="space-y-6 p-6 sm:p-8">
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Input
-            label="First name"
-            required
-            value={draft.firstName}
-            error={errors.firstName}
-            placeholder="Enter your first name"
-            onChange={(event) => {
-              setErrors((prev) => ({ ...prev, firstName: '' }))
-              setDraft((prev) => ({ ...prev, firstName: event.target.value }))
-            }}
-          />
-          <Input
-            label="Last name"
-            value={draft.lastName}
-            placeholder="Enter your last name"
-            onChange={(event) => setDraft((prev) => ({ ...prev, lastName: event.target.value }))}
-          />
-        </div>
-
-        <div>
-          <div className="flex items-center justify-between">
-            <label htmlFor="profile-email-display" className="field-label">
-              Email
-            </label>
-            {user?.isEmailVerified ? (
-              <span className="mb-1 inline-flex items-center gap-1 text-body-xs font-semibold text-emerald-700">
-                <Icon name="check" className="h-3 w-3" /> Verified
-              </span>
-            ) : (
-              <button
-                type="button"
-                onClick={onOpenVerify}
-                className="mb-1 text-body-xs font-semibold text-brand-goldDark underline underline-offset-4 hover:text-brand-charcoal"
-              >
-                Verify email
-              </button>
-            )}
+        <form onSubmit={save} className="space-y-6 p-6 sm:p-8">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Input
+              label="First name"
+              required
+              value={draft.firstName}
+              error={errors.firstName}
+              placeholder="Enter your first name"
+              onChange={(event) => {
+                setErrors((prev) => ({ ...prev, firstName: '' }))
+                setDraft((prev) => ({ ...prev, firstName: event.target.value }))
+              }}
+            />
+            <Input
+              label="Last name"
+              value={draft.lastName}
+              placeholder="Enter your last name"
+              onChange={(event) => setDraft((prev) => ({ ...prev, lastName: event.target.value }))}
+            />
           </div>
-          <Input
-            id="profile-email-display"
-            type="email"
-            icon="mail"
-            value={user?.email ?? ''}
-            readOnly
-            disabled
-            className="cursor-not-allowed bg-brand-cream/40 text-ink-muted"
-          />
-        </div>
 
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Input
-            label="Mobile *"
-            type="tel"
-            required
-            icon="phone"
-            value={draft.phone}
-            error={errors.phone}
-            placeholder="Enter your mobile number"
-            onChange={(event) => {
-              setErrors((prev) => ({ ...prev, phone: '' }))
-              setDraft((prev) => ({ ...prev, phone: event.target.value }))
-            }}
-          />
-          <Input
-            label="City *"
-            required
-            icon="map-pin"
-            value={draft.city}
-            error={errors.city}
-            placeholder="Enter your city"
-            onChange={(event) => {
-              setErrors((prev) => ({ ...prev, city: '' }))
-              setDraft((prev) => ({ ...prev, city: event.target.value }))
-            }}
-          />
-        </div>
+          <div>
+            <div className="flex items-center justify-between">
+              <label htmlFor="profile-email-display" className="field-label">
+                Email
+              </label>
+              {user?.isEmailVerified ? (
+                <span className="mb-1 inline-flex items-center gap-1 text-body-xs font-semibold text-emerald-700">
+                  <Icon name="check" className="h-3 w-3" /> Verified
+                </span>
+              ) : (
+                <button
+                  type="button"
+                  onClick={onOpenVerify}
+                  className="mb-1 text-body-xs font-semibold text-brand-goldDark underline underline-offset-4 hover:text-brand-charcoal"
+                >
+                  Verify email
+                </button>
+              )}
+            </div>
+            <Input
+              id="profile-email-display"
+              type="email"
+              icon="mail"
+              value={user?.email ?? ''}
+              readOnly
+              disabled
+              className="cursor-not-allowed bg-brand-cream/40 text-ink-muted"
+            />
+          </div>
 
-        <div className="flex flex-wrap gap-3 border-t border-brand-border/70 pt-5">
-          <Button type="submit" variant="primary" loading={saving} disabled={saving}>
-            Save
-          </Button>
-        </div>
-      </form>
-    </div>
-  )
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Input
+              label="Mobile *"
+              type="tel"
+              required
+              icon="phone"
+              value={draft.phone}
+              error={errors.phone}
+              placeholder="Enter your mobile number"
+              onChange={(event) => {
+                setErrors((prev) => ({ ...prev, phone: '' }))
+                setDraft((prev) => ({ ...prev, phone: event.target.value }))
+              }}
+            />
+            <Input
+              label="City *"
+              required
+              icon="map-pin"
+              value={draft.city}
+              error={errors.city}
+              placeholder="Enter your city"
+              onChange={(event) => {
+                setErrors((prev) => ({ ...prev, city: '' }))
+                setDraft((prev) => ({ ...prev, city: event.target.value }))
+              }}
+            />
+          </div>
+
+          <div className="flex flex-wrap gap-3 border-t border-brand-border/70 pt-5">
+            <Button type="submit" variant="primary" loading={saving} disabled={saving}>
+              Save
+            </Button>
+          </div>
+        </form>
+      </div>
+      )
 }
 
-/** Loyalty & Rewards panel. */
-function RewardsTab() {
+      /** Loyalty & Rewards panel. */
+      function RewardsTab() {
   const user = useAuthStore((state) => state.user)
   const addFreeAttarReward = useCartStore((state) => state.addFreeAttarReward)
   const removeFreeAttarReward = useCartStore((state) => state.removeFreeAttarReward)
   const hasRewardInCart = useCartStore((state) => state.hasFreeAttarReward())
-  const points = user?.loyaltyPoints ?? 0
+      const points = user?.loyaltyPoints ?? 0
   const unlocked = points >= 10
-  const progress = Math.min(100, (points / 10) * 100)
+      const progress = Math.min(100, (points / 10) * 100)
 
-  return (
-    <div>
-      <PanelBanner
-        icon="award"
-        title="Rewards & Loyalty"
-        description="View your loyalty points balance and unlock complimentary rewards."
-      />
+      return (
+      <div>
+        <PanelBanner
+          icon="award"
+          title="Rewards & Loyalty"
+          description="View your loyalty points balance and unlock complimentary rewards."
+        />
 
-      <div className="space-y-6 p-6 sm:p-8">
-        {/* Main Points Card */}
-        <div className="overflow-hidden rounded-xl border border-brand-gold/60 bg-gradient-to-br from-white via-brand-cream/30 to-amber-50/50 p-6 shadow-card">
-          <div className="flex flex-wrap items-start justify-between gap-5">
-            <div>
-              <Chip tone="gold">
-                <Icon name="crown" className="h-3.5 w-3.5" />
-                {user?.tier ?? 'Patron Member'}
-              </Chip>
-              <p className="mt-4 font-serif text-3xl font-semibold text-brand-charcoal">{points} Points</p>
-            </div>
-
-            <div className="w-full max-w-xs">
-              <div className="flex justify-between text-body-sm text-brand-muted">
-                <span>{points} / 10 pts</span>
-                <span>{unlocked ? 'Unlocked! 🎉' : `${Math.max(0, 10 - points)} pts left`}</span>
+        <div className="space-y-6 p-6 sm:p-8">
+          {/* Main Points Card */}
+          <div className="overflow-hidden rounded-xl border border-brand-gold/60 bg-gradient-to-br from-white via-brand-cream/30 to-amber-50/50 p-6 shadow-card">
+            <div className="flex flex-wrap items-start justify-between gap-5">
+              <div>
+                <Chip tone="gold">
+                  <Icon name="crown" className="h-3.5 w-3.5" />
+                  {user?.tier ?? 'Patron Member'}
+                </Chip>
+                <p className="mt-4 font-serif text-3xl font-semibold text-brand-charcoal">{points} Points</p>
               </div>
-              <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-brand-border">
-                <div
-                  className={cn(
-                    'h-full rounded-full transition-all duration-500',
-                    unlocked ? 'bg-emerald-600' : 'bg-brand-goldDark',
-                  )}
-                  style={{ width: `${progress}%` }}
-                />
-              </div>
-              <p className="mt-2 text-body-xs text-brand-muted">
-                {unlocked
-                  ? 'Complimentary reward unlocked with your next order!'
-                  : `${Math.max(0, 10 - points)} more points needed to unlock reward.`}
-              </p>
-            </div>
-          </div>
 
-          {/* Claim Reward Banner if Unlocked */}
-          {unlocked && (
-            <div className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-amber-300 bg-amber-50/90 p-4">
-              <div className="flex items-center gap-3">
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-amber-200 text-amber-900">
-                  <Icon name="gift" className="h-6 w-6" />
-                </span>
-                <div>
-                  <p className="text-body-sm font-bold text-amber-950">
-                    Free 5ml Pure Attar Unlocked!
-                  </p>
-                  <p className="text-body-xs text-amber-800">
-                    Redeem 10 of your points for a complimentary 5ml pure artisan attar at ₹0.
-                  </p>
+              <div className="w-full max-w-xs">
+                <div className="flex justify-between text-body-sm text-brand-muted">
+                  <span>{points} / 10 pts</span>
+                  <span>{unlocked ? 'Unlocked! 🎉' : `${Math.max(0, 10 - points)} pts left`}</span>
                 </div>
+                <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-brand-border">
+                  <div
+                    className={cn(
+                      'h-full rounded-full transition-all duration-500',
+                      unlocked ? 'bg-emerald-600' : 'bg-brand-goldDark',
+                    )}
+                    style={{ width: `${progress}%` }}
+                  />
+                </div>
+                <p className="mt-2 text-body-xs text-brand-muted">
+                  {unlocked
+                    ? 'Complimentary reward unlocked with your next order!'
+                    : `${Math.max(0, 10 - points)} more points needed to unlock reward.`}
+                </p>
               </div>
+            </div>
 
-              {hasRewardInCart ? (
+            {/* Claim Reward Banner if Unlocked */}
+            {unlocked && (
+              <div className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-amber-300 bg-amber-50/90 p-4">
                 <div className="flex items-center gap-3">
-                  <span className="text-body-xs font-semibold text-emerald-800">
-                    ✓ Claimed in Cart
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-amber-200 text-amber-900">
+                    <Icon name="gift" className="h-6 w-6" />
                   </span>
-                  <Button variant="outline" size="sm" to="/cart">
-                    View Cart
-                  </Button>
+                  <div>
+                    <p className="text-body-sm font-bold text-amber-950">
+                      Free 5ml Pure Attar Unlocked!
+                    </p>
+                    <p className="text-body-xs text-amber-800">
+                      Redeem 10 of your points for a complimentary 5ml pure artisan attar at ₹0.
+                    </p>
+                  </div>
                 </div>
-              ) : (
-                <Button
-                  variant="primary"
-                  size="sm"
-                  onClick={() => {
-                    addFreeAttarReward()
-                    toast({
-                      title: 'Free 5ml Attar Added!',
-                      description: 'Added to your bag at ₹0. 10 points will be redeemed at checkout.',
-                    })
-                  }}
-                  className="bg-brand-charcoal hover:bg-brand-goldDark"
-                >
-                  <Icon name="plus" className="h-4 w-4" />
-                  Add Free 5ml Attar (₹0)
-                </Button>
-              )}
-            </div>
-          )}
-        </div>
 
-        {/* Reward Showcase & Links */}
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div className="rounded-lg border border-brand-border bg-white/50 p-5">
-            <h3 className="text-body-md font-semibold text-brand-charcoal">Saved Wishlist</h3>
-            <p className="mt-1 text-body-sm text-brand-muted">Revisit fragrances you have hearted for later.</p>
-            <Button variant="outline" size="sm" className="mt-4" to="/wishlist">
-              <Icon name="heart" className="h-3.5 w-3.5" />
-              View Wishlist
-            </Button>
+                {hasRewardInCart ? (
+                  <div className="flex items-center gap-3">
+                    <span className="text-body-xs font-semibold text-emerald-800">
+                      ✓ Claimed in Cart
+                    </span>
+                    <Button variant="outline" size="sm" to="/cart">
+                      View Cart
+                    </Button>
+                  </div>
+                ) : (
+                  <Button
+                    variant="primary"
+                    size="sm"
+                    onClick={() => {
+                      addFreeAttarReward()
+                      toast({
+                        title: 'Free 5ml Attar Added!',
+                        description: 'Added to your bag at ₹0. 10 points will be redeemed at checkout.',
+                      })
+                    }}
+                    className="bg-brand-charcoal hover:bg-brand-goldDark"
+                  >
+                    <Icon name="plus" className="h-4 w-4" />
+                    Add Free 5ml Attar (₹0)
+                  </Button>
+                )}
+              </div>
+            )}
           </div>
-          <div className="rounded-lg border border-brand-border bg-white/50 p-5">
-            <h3 className="text-body-md font-semibold text-brand-charcoal">Live Website Offers</h3>
-            <p className="mt-1 text-body-sm text-brand-muted">Browse coupon codes ready to apply at checkout.</p>
-            <Button variant="outline" size="sm" className="mt-4" to="/offers">
-              <Icon name="tag" className="h-3.5 w-3.5" />
-              See Offers
-            </Button>
+
+          {/* Reward Showcase & Links */}
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="rounded-lg border border-brand-border bg-white/50 p-5">
+              <h3 className="text-body-md font-semibold text-brand-charcoal">Saved Wishlist</h3>
+              <p className="mt-1 text-body-sm text-brand-muted">Revisit fragrances you have hearted for later.</p>
+              <Button variant="outline" size="sm" className="mt-4" to="/wishlist">
+                <Icon name="heart" className="h-3.5 w-3.5" />
+                View Wishlist
+              </Button>
+            </div>
+            <div className="rounded-lg border border-brand-border bg-white/50 p-5">
+              <h3 className="text-body-md font-semibold text-brand-charcoal">Live Website Offers</h3>
+              <p className="mt-1 text-body-sm text-brand-muted">Browse coupon codes ready to apply at checkout.</p>
+              <Button variant="outline" size="sm" className="mt-4" to="/offers">
+                <Icon name="tag" className="h-3.5 w-3.5" />
+                See Offers
+              </Button>
+            </div>
           </div>
         </div>
       </div>
-    </div>
-  )
+      )
 }
 
-/** Saved addresses with full CRUD through the auth store. */
-function AddressesTab() {
+      /** Saved addresses with full CRUD through the auth store. */
+      function AddressesTab() {
   const addresses = useAuthStore((state) => state.addresses)
   const user = useAuthStore((state) => state.user)
   const addAddress = useAuthStore((state) => state.addAddress)
@@ -836,43 +836,43 @@ function AddressesTab() {
   const removeAddress = useAuthStore((state) => state.removeAddress)
   const setDefaultAddress = useAuthStore((state) => state.setDefaultAddress)
 
-  const [editing, setEditing] = useState(null)
-  const [draft, setDraft] = useState(EMPTY_ADDRESS)
-  const [errors, setErrors] = useState({})
-  const [saving, setSaving] = useState(false)
-  const savingRef = useRef(false)
+      const [editing, setEditing] = useState(null)
+      const [draft, setDraft] = useState(EMPTY_ADDRESS)
+      const [errors, setErrors] = useState({ })
+      const [saving, setSaving] = useState(false)
+      const savingRef = useRef(false)
 
   const openNew = () => {
-    setDraft({ ...EMPTY_ADDRESS, name: user?.name ?? '', phone: user?.phone ?? '' })
-    setErrors({})
-    setEditing('new')
+        setDraft({ ...EMPTY_ADDRESS, name: user?.name ?? '', phone: user?.phone ?? '' })
+    setErrors({ })
+      setEditing('new')
   }
 
   const openEdit = (address) => {
-    setDraft({ ...EMPTY_ADDRESS, ...address })
-    setErrors({})
-    setEditing(address.id)
+        setDraft({ ...EMPTY_ADDRESS, ...address })
+    setErrors({ })
+      setEditing(address.id)
   }
 
   const save = async (event) => {
-    event.preventDefault()
+        event.preventDefault()
     if (savingRef.current) return
 
-    const next = {}
-    if (!draft.tag.trim()) next.tag = 'Give this address a label.'
-    if (!draft.name.trim()) next.name = 'Required.'
-    if (!draft.phone.trim() || !/^[+]?[\d\s-]{10,15}$/.test(draft.phone.trim())) {
-      next.phone = 'Mobile number is required (10 digits).'
-    }
-    if (!draft.line1.trim()) next.line1 = 'Required.'
-    if (!draft.district.trim()) next.district = 'Required.'
-    if (!draft.state.trim()) next.state = 'Required.'
-    if (!draft.city.trim()) next.city = 'Required.'
-    if (!/^\d{6}$/.test(draft.pincode)) next.pincode = 'Enter a 6-digit PIN code.'
-    setErrors(next)
+      const next = { }
+      if (!draft.tag.trim()) next.tag = 'Give this address a label.'
+      if (!draft.name.trim()) next.name = 'Required.'
+      if (!draft.phone.trim() || !/^[+]?[\d\s-]{10, 15}$/.test(draft.phone.trim())) {
+        next.phone = 'Mobile number is required (10 digits).'
+      }
+      if (!draft.line1.trim()) next.line1 = 'Required.'
+      if (!draft.district.trim()) next.district = 'Required.'
+      if (!draft.state.trim()) next.state = 'Required.'
+      if (!draft.city.trim()) next.city = 'Required.'
+      if (!/^\d{6}$/.test(draft.pincode)) next.pincode = 'Enter a 6-digit PIN code.'
+      setErrors(next)
     if (Object.keys(next).length > 0) return
 
-    if (/^\d{6}$/.test(draft.pincode)) {
+      if (/^\d{6}$/.test(draft.pincode)) {
       const pinDetails = await pincodeDetails(draft.pincode)
       if (pinDetails?.district && !districtsMatch(draft.district, pinDetails.district)) {
         setErrors((prev) => ({
@@ -880,458 +880,456 @@ function AddressesTab() {
           pincode: `PIN code ${draft.pincode} belongs to ${pinDetails.district}, not ${draft.district}.`,
         }))
         toast({
-          title: 'Location mismatch',
-          description: `PIN code ${draft.pincode} belongs to ${pinDetails.district}. Please match the district.`,
-          tone: 'error',
+        title: 'Location mismatch',
+      description: `PIN code ${draft.pincode} belongs to ${pinDetails.district}. Please match the district.`,
+      tone: 'error',
         })
-        return
+      return
       }
     }
 
-    savingRef.current = true
-    setSaving(true)
-    try {
+      savingRef.current = true
+      setSaving(true)
+      try {
       if (editing === 'new') {
         await addAddress(draft)
-        toast({ title: 'Address saved', description: draft.tag })
+        toast({title: 'Address saved', description: draft.tag })
       } else {
         await updateAddress(editing, draft)
-        toast({ title: 'Address updated', description: draft.tag })
+        toast({title: 'Address updated', description: draft.tag })
       }
       setEditing(null)
     } finally {
-      savingRef.current = false
+        savingRef.current = false
       setSaving(false)
     }
   }
 
-  return (
-    <div>
-      <PanelBanner
-        icon="map-pin"
-        title="Saved Addresses"
-        action={
-          <Button variant="primary" size="sm" onClick={openNew}>
-            <Icon name="plus" className="h-4 w-4" strokeWidth={2.5} />
-            Add Address
-          </Button>
-        }
-      />
+      return (
+      <div>
+        <PanelBanner
+          icon="map-pin"
+          title="Saved Addresses"
+          action={
+            <Button variant="primary" size="sm" onClick={openNew}>
+              <Icon name="plus" className="h-4 w-4" strokeWidth={2.5} />
+              Add Address
+            </Button>
+          }
+        />
 
-      <div className="p-6 sm:p-8">
-        {addresses.length === 0 ? (
-          <EmptyState
-            icon="map-pin"
-            title="No saved addresses"
-            actionLabel="Add Address"
-            onAction={openNew}
-          />
-        ) : (
-          <ul className="grid gap-5 sm:grid-cols-2">
-            {addresses.map((address) => {
-              const isDefault = address.id === user?.defaultAddressId
-              return (
-                <li
-                  key={address.id}
-                  className={cn(
-                    'flex flex-col rounded-lg border bg-white/55 p-5',
-                    isDefault ? 'border-brand-gold' : 'border-brand-border',
-                  )}
-                >
-                  <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <p className="text-body-md font-semibold text-brand-charcoal">{address.tag}</p>
-                      <p className="mt-0.5 text-label-sm font-bold uppercase text-brand-muted">
-                        {address.type}
-                        {isDefault && <span className="ml-2 text-brand-goldDark">· Default</span>}
-                      </p>
+        <div className="p-6 sm:p-8">
+          {addresses.length === 0 ? (
+            <EmptyState
+              icon="map-pin"
+              title="No saved addresses"
+              actionLabel="Add Address"
+              onAction={openNew}
+            />
+          ) : (
+            <ul className="grid gap-5 sm:grid-cols-2">
+              {addresses.map((address) => {
+                const isDefault = address.id === user?.defaultAddressId
+                return (
+                  <li
+                    key={address.id}
+                    className={cn(
+                      'flex flex-col rounded-lg border bg-white/55 p-5',
+                      isDefault ? 'border-brand-gold' : 'border-brand-border',
+                    )}
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <div>
+                        <p className="text-body-md font-semibold text-brand-charcoal">{address.tag}</p>
+                        <p className="mt-0.5 text-label-sm font-bold uppercase text-brand-muted">
+                          {address.type}
+                          {isDefault && <span className="ml-2 text-brand-goldDark">· Default</span>}
+                        </p>
+                      </div>
+                      <Icon name={address.type === 'Office' ? 'delivery' : 'map-pin'} className="h-5 w-5 text-brand-goldDark" />
                     </div>
-                    <Icon name={address.type === 'Office' ? 'delivery' : 'map-pin'} className="h-5 w-5 text-brand-goldDark" />
-                  </div>
 
-                  <address className="mt-4 space-y-0.5 text-body-sm not-italic text-ink-variant">
-                    <p className="font-medium text-brand-charcoal">{address.name}</p>
-                    <p>{address.line1}</p>
-                    {address.line2 && <p>{address.line2}</p>}
-                    <p>
-                      {address.area ? `${address.area}, ` : ''}
-                      {address.city}
-                      {address.district && address.district.toLowerCase() !== address.city.toLowerCase() ? `, ${address.district}` : ''}
-                      , {address.state} {address.pincode}
-                    </p>
-                    <p className="pt-1">{address.phone}</p>
-                  </address>
+                    <address className="mt-4 space-y-0.5 text-body-sm not-italic text-ink-variant">
+                      <p className="font-medium text-brand-charcoal">{address.name}</p>
+                      <p>{address.line1}</p>
+                      {address.line2 && <p>{address.line2}</p>}
+                      <p>
+                        {address.area ? `${address.area}, ` : ''}
+                        {address.city}
+                        {address.district && address.district.toLowerCase() !== address.city.toLowerCase() ? `, ${address.district}` : ''}
+                        , {address.state} {address.pincode}
+                      </p>
+                      <p className="pt-1">{address.phone}</p>
+                    </address>
 
-                  <div className="mt-auto flex flex-wrap gap-3 border-t border-brand-border pt-4">
-                    <Button variant="ghost" size="sm" className="border border-brand-border" onClick={() => openEdit(address)}>
-                      <Icon name="edit" className="h-3.5 w-3.5" />
-                      Edit
-                    </Button>
-                    {!isDefault && (
+                    <div className="mt-auto flex flex-wrap gap-3 border-t border-brand-border pt-4">
+                      <Button variant="ghost" size="sm" className="border border-brand-border" onClick={() => openEdit(address)}>
+                        <Icon name="edit" className="h-3.5 w-3.5" />
+                        Edit
+                      </Button>
+                      {!isDefault && (
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="border border-brand-border"
+                          onClick={() => {
+                            setDefaultAddress(address.id)
+                            toast({ title: 'Default address updated', description: address.tag })
+                          }}
+                        >
+                          Make Default
+                        </Button>
+                      )}
                       <Button
                         variant="ghost"
                         size="sm"
-                        className="border border-brand-border"
+                        className="border border-tier-original/30 text-tier-original"
                         onClick={() => {
-                          setDefaultAddress(address.id)
-                          toast({ title: 'Default address updated', description: address.tag })
+                          removeAddress(address.id)
+                          toast({ title: 'Address removed', description: address.tag, tone: 'info' })
                         }}
                       >
-                        Make Default
+                        <Icon name="trash" className="h-3.5 w-3.5" />
+                        Remove
                       </Button>
-                    )}
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="border border-tier-original/30 text-tier-original"
-                      onClick={() => {
-                        removeAddress(address.id)
-                        toast({ title: 'Address removed', description: address.tag, tone: 'info' })
-                      }}
-                    >
-                      <Icon name="trash" className="h-3.5 w-3.5" />
-                      Remove
-                    </Button>
-                  </div>
-                </li>
-              )
-            })}
-          </ul>
-        )}
-      </div>
-
-      <Modal
-        open={editing !== null}
-        onClose={() => !saving && setEditing(null)}
-        title={editing === 'new' ? 'Add Address' : 'Edit Address'}
-        size="lg"
-      >
-        <form onSubmit={save} className="grid gap-4 sm:grid-cols-2">
-          <Input
-            label="Label"
-            required
-            containerClassName="sm:col-span-2"
-            placeholder="Enter a label for this address"
-            value={draft.tag}
-            error={errors.tag}
-            onChange={(event) => setDraft({ ...draft, tag: event.target.value })}
-          />
-          <Input
-            label="Recipient name"
-            required
-            value={draft.name}
-            error={errors.name}
-            onChange={(event) => setDraft({ ...draft, name: event.target.value })}
-          />
-          <Input
-            label="Mobile"
-            type="tel"
-            required
-            icon="phone"
-            value={draft.phone}
-            error={errors.phone}
-            placeholder="10-digit mobile number"
-            onChange={(event) => {
-              setErrors((prev) => ({ ...prev, phone: '' }))
-              setDraft({ ...draft, phone: event.target.value })
-            }}
-          />
-          <Input
-            label="Address line 1"
-            required
-            containerClassName="sm:col-span-2"
-            value={draft.line1}
-            error={errors.line1}
-            onChange={(event) => setDraft({ ...draft, line1: event.target.value })}
-          />
-          <Input
-            label="Address line 2"
-            containerClassName="sm:col-span-2"
-            value={draft.line2}
-            onChange={(event) => setDraft({ ...draft, line2: event.target.value })}
-          />
-          <AddressFields
-            value={draft}
-            onChange={(patch) => setDraft((current) => ({ ...current, ...patch }))}
-            errors={errors}
-          />
-          <Select
-            label="Address type"
-            options={['Home', 'Office', 'Other']}
-            value={draft.type}
-            onChange={(event) => setDraft({ ...draft, type: event.target.value })}
-          />
-
-          <div className="flex flex-wrap justify-end gap-3 border-t border-brand-border pt-5 sm:col-span-2">
-            <Button type="button" variant="ghost" disabled={saving} className="border border-brand-border" onClick={() => setEditing(null)}>
-              Cancel
-            </Button>
-            <Button type="submit" variant="primary" loading={saving} disabled={saving}>
-              {editing === 'new' ? 'Save Address' : 'Update Address'}
-            </Button>
-          </div>
-        </form>
-      </Modal>
-    </div>
-  )
-}
-
-/** Notification & communication preferences. */
-function PreferencesTab({ onOpenVerify }) {
-  const user = useAuthStore((state) => state.user)
-
-  return (
-    <div>
-      <PanelBanner
-        icon="sliders"
-        title="Contact Preferences"
-      />
-
-      <div className="space-y-6 p-6 sm:p-8">
-        <div className="rounded-lg border border-brand-border bg-white/55 p-6">
-          <h3 className="text-label-md font-bold uppercase tracking-widest text-brand-charcoal">Notifications</h3>
-          <div className="mt-4 space-y-4">
-            <Checkbox defaultChecked label="Order & delivery updates" />
-            <Checkbox defaultChecked label="New stock releases" />
-            <Checkbox label="Fragrance blog" />
-          </div>
-        </div>
-
-        <div className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-brand-border bg-white/55 p-6">
-          <div>
-            <h3 className="text-body-md font-semibold text-brand-charcoal">Email Verification</h3>
-            <p className="mt-1 text-body-sm text-brand-muted">
-              {user?.isEmailVerified
-                ? `${user.email} is verified for password recovery and order receipts.`
-                : `${user?.email} is unverified — verify it to secure account recovery.`}
-            </p>
-          </div>
-          {user?.isEmailVerified ? (
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-label-sm font-semibold text-emerald-800">
-              <Icon name="check" className="h-3.5 w-3.5" />
-              Verified
-            </span>
-          ) : (
-            <Button variant="primary" size="sm" onClick={onOpenVerify}>
-              Verify Email
-            </Button>
+                    </div>
+                  </li>
+                )
+              })}
+            </ul>
           )}
         </div>
+
+        <Modal
+          open={editing !== null}
+          onClose={() => !saving && setEditing(null)}
+          title={editing === 'new' ? 'Add Address' : 'Edit Address'}
+          size="lg"
+        >
+          <form onSubmit={save} className="grid gap-4 sm:grid-cols-2">
+            <Input
+              label="Label"
+              required
+              containerClassName="sm:col-span-2"
+              placeholder="Enter a label for this address"
+              value={draft.tag}
+              error={errors.tag}
+              onChange={(event) => setDraft({ ...draft, tag: event.target.value })}
+            />
+            <Input
+              label="Recipient name"
+              required
+              value={draft.name}
+              error={errors.name}
+              onChange={(event) => setDraft({ ...draft, name: event.target.value })}
+            />
+            <Input
+              label="Mobile"
+              type="tel"
+              required
+              icon="phone"
+              value={draft.phone}
+              error={errors.phone}
+              placeholder="10-digit mobile number"
+              onChange={(event) => {
+                setErrors((prev) => ({ ...prev, phone: '' }))
+                setDraft({ ...draft, phone: event.target.value })
+              }}
+            />
+            <Input
+              label="Address line 1"
+              required
+              containerClassName="sm:col-span-2"
+              value={draft.line1}
+              error={errors.line1}
+              onChange={(event) => setDraft({ ...draft, line1: event.target.value })}
+            />
+            <Input
+              label="Address line 2"
+              containerClassName="sm:col-span-2"
+              value={draft.line2}
+              onChange={(event) => setDraft({ ...draft, line2: event.target.value })}
+            />
+            <AddressFields
+              value={draft}
+              onChange={(patch) => setDraft((current) => ({ ...current, ...patch }))}
+              errors={errors}
+            />
+            <Select
+              label="Address type"
+              options={['Home', 'Office', 'Other']}
+              value={draft.type}
+              onChange={(event) => setDraft({ ...draft, type: event.target.value })}
+            />
+
+            <div className="flex flex-wrap justify-end gap-3 border-t border-brand-border pt-5 sm:col-span-2">
+              <Button type="button" variant="ghost" disabled={saving} className="border border-brand-border" onClick={() => setEditing(null)}>
+                Cancel
+              </Button>
+              <Button type="submit" variant="primary" loading={saving} disabled={saving}>
+                {editing === 'new' ? 'Save Address' : 'Update Address'}
+              </Button>
+            </div>
+          </form>
+        </Modal>
       </div>
-    </div>
-  )
+      )
 }
 
-function ReviewsTab() {
-  const [data, setData] = useState({ reviews: [], pendingProducts: [] })
-  const [loading, setLoading] = useState(true)
-  const [activeSlug, setActiveSlug] = useState(null)
-  const [rating, setRating] = useState(5)
-  const [title, setTitle] = useState('')
-  const [body, setBody] = useState('')
-  const [busy, setBusy] = useState(false)
+      /** Notification & communication preferences. */
+      function PreferencesTab({onOpenVerify}) {
+  const user = useAuthStore((state) => state.user)
+
+      return (
+      <div>
+        <PanelBanner
+          icon="sliders"
+          title="Contact Preferences"
+        />
+
+        <div className="space-y-6 p-6 sm:p-8">
+          <div className="rounded-lg border border-brand-border bg-white/55 p-6">
+            <h3 className="text-label-md font-bold uppercase tracking-widest text-brand-charcoal">Notifications</h3>
+            <div className="mt-4 space-y-4">
+              <Checkbox defaultChecked label="Order & delivery updates" />
+              <Checkbox defaultChecked label="New stock releases" />
+              <Checkbox label="Fragrance blog" />
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-brand-border bg-white/55 p-6">
+            <div>
+              <h3 className="text-body-md font-semibold text-brand-charcoal">Email Verification</h3>
+              <p className="mt-1 text-body-sm text-brand-muted">
+                {user?.isEmailVerified
+                  ? `${user.email} is verified for password recovery and order receipts.`
+                  : `${user?.email} is unverified — verify it to secure account recovery.`}
+              </p>
+            </div>
+            {user?.isEmailVerified ? (
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-label-sm font-semibold text-emerald-800">
+                <Icon name="check" className="h-3.5 w-3.5" />
+                Verified
+              </span>
+            ) : (
+              <Button variant="primary" size="sm" onClick={onOpenVerify}>
+                Verify Email
+              </Button>
+            )}
+          </div>
+        </div>
+      </div>
+      )
+}
+
+      function ReviewsTab() {
+  const [data, setData] = useState({reviews: [], pendingProducts: [] })
+      const [loading, setLoading] = useState(true)
+      const [activeSlug, setActiveSlug] = useState(null)
+      const [rating, setRating] = useState(5)
+      const [title, setTitle] = useState('')
+      const [body, setBody] = useState('')
+      const [busy, setBusy] = useState(false)
 
   const load = async () => {
-    setLoading(true)
+        setLoading(true)
     try {
       const res = await productService.myReviews()
-      setData({ reviews: res?.reviews ?? [], pendingProducts: res?.pendingProducts ?? [] })
+      setData({reviews: res?.reviews ?? [], pendingProducts: res?.pendingProducts ?? [] })
     } catch {
-      setData({ reviews: [], pendingProducts: [] })
-    } finally {
-      setLoading(false)
-    }
+        setData({ reviews: [], pendingProducts: [] })
+      } finally {
+        setLoading(false)
+      }
   }
 
   useEffect(() => {
-    load()
-  }, [])
+        load()
+      }, [])
 
   const submit = async (e, product) => {
-    e.preventDefault()
+        e.preventDefault()
     if (body.trim().length < 5) {
-      toast({ title: 'Please write at least 5 characters', tone: 'error' })
+        toast({ title: 'Please write at least 5 characters', tone: 'error' })
       return
     }
-    setBusy(true)
-    try {
-      await productService.submitReview({
-        product: product.slug || product.productId,
-        rating,
-        title: title.trim(),
-        body: body.trim(),
-      })
-      toast({ title: 'Review submitted', description: `Thank you for reviewing ${product.name}!` })
+      setBusy(true)
+      try {
+        await productService.submitReview({
+          product: product.slug || product.productId,
+          rating,
+          title: title.trim(),
+          body: body.trim(),
+        })
+      toast({title: 'Review submitted', description: `Thank you for reviewing ${product.name}!` })
       setActiveSlug(null)
       setRating(5)
       setTitle('')
       setBody('')
       await load()
     } catch (err) {
-      toast({ title: err?.message || 'Could not submit review', tone: 'error' })
-    } finally {
-      setBusy(false)
-    }
+        toast({ title: err?.message || 'Could not submit review', tone: 'error' })
+      } finally {
+        setBusy(false)
+      }
   }
 
-  return (
-    <div>
-      <TabHeader
-        icon="star"
-        title="My Reviews"
-        description="Rate and review fragrances from your delivered orders."
-      />
+      return (
+      <div>
+        <TabHeader
+          icon="star"
+          title="My Reviews"
+          description="Rate and review fragrances from your delivered orders."
+        />
 
-      <div className="space-y-8 p-6 sm:p-8">
-        {loading ? (
-          <p className="text-body-sm text-brand-muted">Loading your reviews…</p>
-        ) : (
-          <>
-            {data.pendingProducts.length > 0 && (
-              <div>
-                <h2 className="text-label-md font-bold uppercase tracking-widest text-brand-charcoal">
-                  Delivered &amp; Ready for Review ({data.pendingProducts.length})
-                </h2>
-                <ul className="mt-4 space-y-4">
-                  {data.pendingProducts.map((item) => {
-                    const isOpen = activeSlug === (item.slug || item.productId)
-                    return (
-                      <li key={item.productId} className="rounded-lg border border-brand-border bg-white/60 p-4 sm:p-5">
-                        <div className="flex flex-wrap items-center justify-between gap-4">
-                          <div className="flex items-center gap-3.5">
-                            <span className="w-12 shrink-0">
-                              <FlaconStage
-                                tier={item.tier || 'Inspired'}
-                                seed={item.slug}
-                                label={item.name}
-                                image={productImage({ images: item.image ? [item.image] : [] })}
-                                compact
-                              />
-                            </span>
-                            <div>
-                              <Link
-                                to={`/product/${item.slug}`}
-                                className="text-body-md font-semibold text-brand-charcoal hover:text-brand-goldDark"
-                              >
-                                {item.name}
-                              </Link>
-                              <p className="text-body-xs text-brand-muted">
-                                Order {item.orderNumber} · Delivered
-                              </p>
-                            </div>
-                          </div>
-                          <Button
-                            variant={isOpen ? 'outline' : 'primary'}
-                            size="sm"
-                            onClick={() => {
-                              setActiveSlug(isOpen ? null : item.slug || item.productId)
-                              setRating(5)
-                              setTitle('')
-                              setBody('')
-                            }}
-                          >
-                            {isOpen ? 'Cancel' : 'Write a Review'}
-                          </Button>
-                        </div>
-
-                        {isOpen && (
-                          <form onSubmit={(e) => submit(e, item)} className="mt-4 space-y-3 border-t border-brand-border pt-4">
-                            <div>
-                              <span className="mb-1.5 block text-label-sm font-bold uppercase text-brand-muted">
-                                Your Rating
+        <div className="space-y-8 p-6 sm:p-8">
+          {loading ? (
+            <p className="text-body-sm text-brand-muted">Loading your reviews…</p>
+          ) : (
+            <>
+              {data.pendingProducts.length > 0 && (
+                <div>
+                  <h2 className="text-label-md font-bold uppercase tracking-widest text-brand-charcoal">
+                    Delivered &amp; Ready for Review ({data.pendingProducts.length})
+                  </h2>
+                  <ul className="mt-4 space-y-4">
+                    {data.pendingProducts.map((item) => {
+                      const isOpen = activeSlug === (item.slug || item.productId)
+                      return (
+                        <li key={item.productId} className="rounded-lg border border-brand-border bg-white/60 p-4 sm:p-5">
+                          <div className="flex flex-wrap items-center justify-between gap-4">
+                            <div className="flex items-center gap-3.5">
+                              <span className="w-12 shrink-0">
+                                <FlaconStage
+                                  tier={item.tier || 'Inspired'}
+                                  seed={item.slug}
+                                  label={item.name}
+                                  image={productImage({ images: item.image ? [item.image] : [] })}
+                                  compact
+                                />
                               </span>
-                              <div className="flex items-center gap-1.5">
-                                {[1, 2, 3, 4, 5].map((star) => (
-                                  <button
-                                    key={star}
-                                    type="button"
-                                    onClick={() => setRating(star)}
-                                    aria-label={`Rate ${star} stars`}
-                                    className="p-0.5 transition hover:scale-110"
-                                  >
-                                    <Icon
-                                      name="star"
-                                      filled={star <= rating}
-                                      className={cn(
-                                        'h-6 w-6',
-                                        star <= rating ? 'fill-brand-gold text-brand-goldDark' : 'text-brand-border',
-                                      )}
-                                    />
-                                  </button>
-                                ))}
+                              <div>
+                                <Link
+                                  to={`/product/${item.slug}`}
+                                  className="text-body-md font-semibold text-brand-charcoal hover:text-brand-goldDark"
+                                >
+                                  {item.name}
+                                </Link>
+                                <p className="text-body-xs text-brand-muted">
+                                  Order {item.orderNumber} · Delivered
+                                </p>
                               </div>
                             </div>
-                            <Input
-                              label="Review Title (Optional)"
-                              value={title}
-                              onChange={(e) => setTitle(e.target.value)}
-                              placeholder="e.g. Long lasting & compliments all day"
-                            />
-                            <div>
-                              <label className="field-label">Your Review *</label>
-                              <textarea
-                                required
-                                rows={3}
-                                value={body}
-                                onChange={(e) => setBody(e.target.value)}
-                                placeholder="Share how the scent, projection, and longevity felt to you..."
-                                className="field min-h-[88px] resize-y"
-                              />
-                            </div>
-                            <Button type="submit" variant="primary" size="sm" loading={busy}>
-                              Submit Review
+                            <Button
+                              variant={isOpen ? 'outline' : 'primary'}
+                              size="sm"
+                              onClick={() => {
+                                setActiveSlug(isOpen ? null : item.slug || item.productId)
+                                setRating(5)
+                                setTitle('')
+                                setBody('')
+                              }}
+                            >
+                              {isOpen ? 'Cancel' : 'Write a Review'}
                             </Button>
-                          </form>
-                        )}
-                      </li>
-                    )
-                  })}
-                </ul>
-              </div>
-            )}
+                          </div>
 
-            <div>
-              <h2 className="text-label-md font-bold uppercase tracking-widest text-brand-charcoal">
-                Your Submitted Reviews ({data.reviews.length})
-              </h2>
-              {data.reviews.length === 0 ? (
-                <p className="mt-4 rounded-lg border border-brand-border/70 bg-white/40 px-4 py-5 text-body-sm text-brand-muted">
-                  {data.pendingProducts.length > 0
-                    ? 'Select a delivered fragrance above to write your first review.'
-                    : 'You can review fragrances once your order is delivered.'}
-                </p>
-              ) : (
-                <ul className="mt-4 space-y-3">
-                  {data.reviews.map((rev) => (
-                    <li key={rev.id} className="rounded-lg border border-brand-border bg-white/55 p-4 sm:p-5">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <Link
-                          to={`/product/${rev.productSlug}`}
-                          className="text-body-md font-semibold text-brand-charcoal hover:text-brand-goldDark"
-                        >
-                          {rev.productName}
-                        </Link>
-                        <Rating value={rev.rating} size="sm" showValue={false} />
-                      </div>
-                      {rev.title && <p className="mt-2 font-semibold text-brand-charcoal">{rev.title}</p>}
-                      <p className="mt-1 text-body-sm text-brand-muted">{rev.body}</p>
-                      <p className="mt-2 text-body-xs text-brand-muted">
-                        Reviewed on {formatDate(rev.date)} · Verified Buyer
-                      </p>
-                    </li>
-                  ))}
-                </ul>
+                          {isOpen && (
+                            <form onSubmit={(e) => submit(e, item)} className="mt-4 space-y-3 border-t border-brand-border pt-4">
+                              <div>
+                                <span className="mb-1.5 block text-label-sm font-bold uppercase text-brand-muted">
+                                  Your Rating
+                                </span>
+                                <div className="flex items-center gap-1.5">
+                                  {[1, 2, 3, 4, 5].map((star) => (
+                                    <button
+                                      key={star}
+                                      type="button"
+                                      onClick={() => setRating(star)}
+                                      aria-label={`Rate ${star} stars`}
+                                      className="p-0.5 transition hover:scale-110"
+                                    >
+                                      <Icon
+                                        name="star"
+                                        filled={star <= rating}
+                                        className={cn(
+                                          'h-6 w-6',
+                                          star <= rating ? 'fill-brand-gold text-brand-goldDark' : 'text-brand-border',
+                                        )}
+                                      />
+                                    </button>
+                                  ))}
+                                </div>
+                              </div>
+                              <Input
+                                label="Review Title (Optional)"
+                                value={title}
+                                onChange={(e) => setTitle(e.target.value)}
+                                placeholder="e.g. Long lasting & compliments all day"
+                              />
+                              <div>
+                                <label className="field-label">Your Review *</label>
+                                <textarea
+                                  required
+                                  rows={3}
+                                  value={body}
+                                  onChange={(e) => setBody(e.target.value)}
+                                  placeholder="Share how the scent, projection, and longevity felt to you..."
+                                  className="field min-h-[88px] resize-y"
+                                />
+                              </div>
+                              <Button type="submit" variant="primary" size="sm" loading={busy}>
+                                Submit Review
+                              </Button>
+                            </form>
+                          )}
+                        </li>
+                      )
+                    })}
+                  </ul>
+                </div>
               )}
-            </div>
-          </>
-        )}
+
+              <div>
+                <h2 className="text-label-md font-bold uppercase tracking-widest text-brand-charcoal">
+                  Your Submitted Reviews ({data.reviews.length})
+                </h2>
+                {data.reviews.length === 0 ? (
+                  <p className="mt-4 rounded-lg border border-brand-border/70 bg-white/40 px-4 py-5 text-body-sm text-brand-muted">
+                    No reviews submitted yet.
+                  </p>
+                ) : (
+                  <ul className="mt-4 space-y-3">
+                    {data.reviews.map((rev) => (
+                      <li key={rev.id} className="rounded-lg border border-brand-border bg-white/55 p-4 sm:p-5">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <Link
+                            to={`/product/${rev.productSlug}`}
+                            className="text-body-md font-semibold text-brand-charcoal hover:text-brand-goldDark"
+                          >
+                            {rev.productName}
+                          </Link>
+                          <Rating value={rev.rating} size="sm" showValue={false} />
+                        </div>
+                        {rev.title && <p className="mt-2 font-semibold text-brand-charcoal">{rev.title}</p>}
+                        <p className="mt-1 text-body-sm text-brand-muted">{rev.body}</p>
+                        <p className="mt-2 text-body-xs text-brand-muted">
+                          Reviewed on {formatDate(rev.date)} · Verified Buyer
+                        </p>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            </>
+          )}
+        </div>
       </div>
-    </div>
-  )
+      )
 }
 
-export function AccountPage() {
-  useDocumentTitle('My Account')
+      export function AccountPage() {
+        useDocumentTitle('My Account')
 
   const [searchParams, setSearchParams] = useSearchParams()
   const user = useAuthStore((state) => state.user)
@@ -1341,286 +1339,285 @@ export function AccountPage() {
   const verifyEmailStore = useAuthStore((state) => state.verifyEmail)
   const sendVerificationCodeStore = useAuthStore((state) => state.sendVerificationCode)
 
-  const initialTab = VALID_TABS.has(searchParams.get('tab')) ? searchParams.get('tab') : 'profile'
-  const [tab, setTabState] = useState(initialTab)
+      const initialTab = VALID_TABS.has(searchParams.get('tab')) ? searchParams.get('tab') : 'profile'
+      const [tab, setTabState] = useState(initialTab)
 
   const setTab = (next) => {
-    setTabState(next)
+        setTabState(next)
     if (next === 'profile') {
-      setSearchParams({}, { replace: true })
-    } else {
-      setSearchParams({ tab: next }, { replace: true })
-    }
+        setSearchParams({}, { replace: true })
+      } else {
+        setSearchParams({ tab: next }, { replace: true })
+      }
   }
 
-  // Verification modal state
-  const [showVerifyModal, setShowVerifyModal] = useState(false)
-  const [verifyCode, setVerifyCode] = useState('')
-  const [verifyBusy, setVerifyBusy] = useState(false)
-  const [verifyMsg, setVerifyMsg] = useState('')
-  const [verifyError, setVerifyError] = useState('')
+      // Verification modal state
+      const [showVerifyModal, setShowVerifyModal] = useState(false)
+      const [verifyCode, setVerifyCode] = useState('')
+      const [verifyBusy, setVerifyBusy] = useState(false)
+      const [verifyMsg, setVerifyMsg] = useState('')
+      const [verifyError, setVerifyError] = useState('')
 
   const handleOpenVerifyModal = async () => {
-    setShowVerifyModal(true)
+        setShowVerifyModal(true)
     setVerifyError('')
-    setVerifyMsg('Sending verification code to your email...')
-    setVerifyBusy(true)
-    const res = await sendVerificationCodeStore(user?.email)
-    setVerifyBusy(false)
-    if (res.ok) {
-      setVerifyMsg(res.message || 'Verification code sent to your email.')
-    } else {
-      setVerifyError(res.message || 'Failed to send verification code.')
-    }
+      setVerifyMsg('Sending verification code to your email...')
+      setVerifyBusy(true)
+      const res = await sendVerificationCodeStore(user?.email)
+      setVerifyBusy(false)
+      if (res.ok) {
+        setVerifyMsg(res.message || 'Verification code sent to your email.')
+      } else {
+        setVerifyError(res.message || 'Failed to send verification code.')
+      }
   }
 
   const handleVerifySubmit = async (e) => {
-    e.preventDefault()
+        e.preventDefault()
     if (!verifyCode.trim()) {
-      setVerifyError('Please enter the 6-digit verification code.')
+        setVerifyError('Please enter the 6-digit verification code.')
       return
     }
-    setVerifyBusy(true)
-    setVerifyError('')
-    const res = await verifyEmailStore(verifyCode.trim())
-    setVerifyBusy(false)
-    if (res.ok) {
-      setShowVerifyModal(false)
-      toast({ title: 'Email Verified', description: 'Your email address is now verified.' })
+      setVerifyBusy(true)
+      setVerifyError('')
+      const res = await verifyEmailStore(verifyCode.trim())
+      setVerifyBusy(false)
+      if (res.ok) {
+        setShowVerifyModal(false)
+      toast({title: 'Email Verified', description: 'Your email address is now verified.' })
     } else {
-      setVerifyError(res.message)
-    }
+        setVerifyError(res.message)
+      }
   }
 
   const handleSignOut = () => {
-    signOut()
-    toast({ title: 'Signed out', tone: 'info' })
+        signOut()
+    toast({title: 'Signed out', tone: 'info' })
   }
 
-  if (status === 'restoring') {
+      if (status === 'restoring') {
     return (
       <div className="shell py-16">
         <p className="text-body-md text-brand-muted">Loading your account…</p>
       </div>
-    )
+      )
   }
 
-  if (!user) {
+      if (!user) {
     return (
       <div className="shell py-16">
         <EmptyState
           icon="user"
           title="You are signed out"
-          description="Sign back in to view your profile, orders, and delivery addresses."
           actionLabel="Sign In"
           actionTo="/sign-in"
         />
       </div>
-    )
+      )
   }
 
-  const counts = { orders: orders.length }
+      const counts = {orders: orders.length }
 
-  return (
-    <div className="shell py-8 lg:py-12">
-      <div className="mx-auto grid max-w-6xl gap-6 lg:grid-cols-[17.5rem_minmax(0,1fr)] lg:items-start">
-        {/* Left Navigation Sidebar (mirrors clean vertical profile structure) */}
-        <aside className="overflow-hidden rounded-xl border border-brand-border bg-white shadow-card">
-          {/* Identity Summary */}
-          <div className="border-b border-brand-border px-5 py-6 text-center">
-            <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-brand-charcoal font-serif text-xl font-semibold text-brand-gold ring-2 ring-brand-gold/40 ring-offset-2 ring-offset-white">
-              {user.avatarInitials ?? initials(user.name)}
-            </span>
+      return (
+      <div className="shell py-8 lg:py-12">
+        <div className="mx-auto grid max-w-6xl gap-6 lg:grid-cols-[17.5rem_minmax(0,1fr)] lg:items-start">
+          {/* Left Navigation Sidebar (mirrors clean vertical profile structure) */}
+          <aside className="overflow-hidden rounded-xl border border-brand-border bg-white shadow-card">
+            {/* Identity Summary */}
+            <div className="border-b border-brand-border px-5 py-6 text-center">
+              <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-brand-charcoal font-serif text-xl font-semibold text-brand-gold ring-2 ring-brand-gold/40 ring-offset-2 ring-offset-white">
+                {user.avatarInitials ?? initials(user.name)}
+              </span>
 
-            <h2 className="mt-3.5 font-serif text-xl font-semibold text-brand-charcoal">{user.name}</h2>
-            {user.username && <p className="text-body-xs font-medium text-brand-muted">@{user.username}</p>}
+              <h2 className="mt-3.5 font-serif text-xl font-semibold text-brand-charcoal">{user.name}</h2>
+              {user.username && <p className="text-body-xs font-medium text-brand-muted">@{user.username}</p>}
 
-            <div className="mt-3">
-              <p className="font-serif text-xl font-semibold text-brand-charcoal">
-                {user.loyaltyPoints ?? 0} pts
-              </p>
-              <p className="text-label-sm font-bold uppercase tracking-wider text-brand-muted">
-                {user.tier ?? 'Balance'}
-              </p>
-            </div>
-          </div>
-
-          {/* Mobile horizontal nav */}
-          <nav aria-label="Account sections mobile" className="no-scrollbar flex gap-2 overflow-x-auto border-b border-brand-border/70 px-4 py-3 lg:hidden">
-            {NAV_GROUPS.flat().map((item) => {
-              const active = tab === item.id
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => setTab(item.id)}
-                  className={cn(
-                    'flex shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-body-xs font-medium transition',
-                    active
-                      ? 'border-brand-goldDark bg-brand-charcoal text-brand-ivory'
-                      : 'border-brand-border bg-white/60 text-ink-variant',
-                  )}
-                >
-                  <Icon name={item.icon} className="h-3.5 w-3.5" />
-                  {item.label}
-                </button>
-              )
-            })}
-          </nav>
-
-          {/* Desktop vertical navigation menu */}
-          <nav aria-label="Account navigation" className="hidden lg:block py-2">
-            {NAV_GROUPS.map((group, groupIdx) => (
-              <div key={groupIdx} className={cn(groupIdx > 0 && 'mt-1.5 border-t border-brand-border/70 pt-1.5')}>
-                {group.map((item) => {
-                  const active = tab === item.id
-                  const badge = counts[item.id]
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => setTab(item.id)}
-                      aria-current={active ? 'page' : undefined}
-                      className={cn(
-                        'flex w-full items-center justify-between border-l-[3px] px-5 py-3 text-left text-body-sm transition',
-                        active
-                          ? 'border-brand-goldDark bg-neutral-50 font-semibold text-brand-charcoal'
-                          : 'border-transparent text-ink-variant hover:bg-neutral-50 hover:text-brand-charcoal',
-                      )}
-                    >
-                      <span className="flex items-center gap-3">
-                        <Icon
-                          name={item.icon}
-                          className={cn('h-4 w-4 shrink-0', active ? 'text-brand-goldDark' : 'text-brand-muted')}
-                        />
-                        {item.label}
-                      </span>
-                      {badge > 0 && (
-                        <span className="rounded-full border border-brand-border bg-white px-2 py-0.5 text-label-sm font-semibold text-brand-charcoal">
-                          {badge}
-                        </span>
-                      )}
-                    </button>
-                  )
-                })}
+              <div className="mt-3">
+                <p className="font-serif text-xl font-semibold text-brand-charcoal">
+                  {user.loyaltyPoints ?? 0} pts
+                </p>
+                <p className="text-label-sm font-bold uppercase tracking-wider text-brand-muted">
+                  {user.tier ?? 'Balance'}
+                </p>
               </div>
-            ))}
+            </div>
 
-            {/* Bottom Help & Sign Out section */}
-            <div className="mt-1.5 border-t border-brand-border/70 pt-1.5">
-              <Link
-                to="/pages/contact"
-                className="flex w-full items-center gap-3 border-l-[3px] border-transparent px-5 py-3 text-body-sm text-ink-variant transition hover:bg-neutral-50 hover:text-brand-charcoal"
-              >
-                <Icon name="info" className="h-4 w-4 shrink-0 text-brand-muted" />
+            {/* Mobile horizontal nav */}
+            <nav aria-label="Account sections mobile" className="no-scrollbar flex gap-2 overflow-x-auto border-b border-brand-border/70 px-4 py-3 lg:hidden">
+              {NAV_GROUPS.flat().map((item) => {
+                const active = tab === item.id
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => setTab(item.id)}
+                    className={cn(
+                      'flex shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-body-xs font-medium transition',
+                      active
+                        ? 'border-brand-goldDark bg-brand-charcoal text-brand-ivory'
+                        : 'border-brand-border bg-white/60 text-ink-variant',
+                    )}
+                  >
+                    <Icon name={item.icon} className="h-3.5 w-3.5" />
+                    {item.label}
+                  </button>
+                )
+              })}
+            </nav>
+
+            {/* Desktop vertical navigation menu */}
+            <nav aria-label="Account navigation" className="hidden lg:block py-2">
+              {NAV_GROUPS.map((group, groupIdx) => (
+                <div key={groupIdx} className={cn(groupIdx > 0 && 'mt-1.5 border-t border-brand-border/70 pt-1.5')}>
+                  {group.map((item) => {
+                    const active = tab === item.id
+                    const badge = counts[item.id]
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => setTab(item.id)}
+                        aria-current={active ? 'page' : undefined}
+                        className={cn(
+                          'flex w-full items-center justify-between border-l-[3px] px-5 py-3 text-left text-body-sm transition',
+                          active
+                            ? 'border-brand-goldDark bg-neutral-50 font-semibold text-brand-charcoal'
+                            : 'border-transparent text-ink-variant hover:bg-neutral-50 hover:text-brand-charcoal',
+                        )}
+                      >
+                        <span className="flex items-center gap-3">
+                          <Icon
+                            name={item.icon}
+                            className={cn('h-4 w-4 shrink-0', active ? 'text-brand-goldDark' : 'text-brand-muted')}
+                          />
+                          {item.label}
+                        </span>
+                        {badge > 0 && (
+                          <span className="rounded-full border border-brand-border bg-white px-2 py-0.5 text-label-sm font-semibold text-brand-charcoal">
+                            {badge}
+                          </span>
+                        )}
+                      </button>
+                    )
+                  })}
+                </div>
+              ))}
+
+              {/* Bottom Help & Sign Out section */}
+              <div className="mt-1.5 border-t border-brand-border/70 pt-1.5">
+                <Link
+                  to="/pages/contact"
+                  className="flex w-full items-center gap-3 border-l-[3px] border-transparent px-5 py-3 text-body-sm text-ink-variant transition hover:bg-neutral-50 hover:text-brand-charcoal"
+                >
+                  <Icon name="info" className="h-4 w-4 shrink-0 text-brand-muted" />
+                  Need Help
+                </Link>
+                <button
+                  type="button"
+                  onClick={handleSignOut}
+                  className="flex w-full items-center gap-3 border-l-[3px] border-transparent px-5 py-3 text-left text-body-sm text-tier-original transition hover:bg-tier-originalSurface"
+                >
+                  <Icon name="logout" className="h-4 w-4 shrink-0" />
+                  Sign Out
+                </button>
+              </div>
+            </nav>
+
+            {/* Mobile Help & Sign Out strip */}
+            <div className="flex items-center justify-between border-t border-brand-border/70 px-4 py-2.5 text-body-xs lg:hidden">
+              <Link to="/pages/contact" className="inline-flex items-center gap-1.5 text-brand-muted hover:text-brand-charcoal">
+                <Icon name="info" className="h-3.5 w-3.5" />
                 Need Help
               </Link>
               <button
                 type="button"
                 onClick={handleSignOut}
-                className="flex w-full items-center gap-3 border-l-[3px] border-transparent px-5 py-3 text-left text-body-sm text-tier-original transition hover:bg-tier-originalSurface"
+                className="inline-flex items-center gap-1.5 font-semibold text-tier-original"
               >
-                <Icon name="logout" className="h-4 w-4 shrink-0" />
+                <Icon name="logout" className="h-3.5 w-3.5" />
                 Sign Out
               </button>
             </div>
-          </nav>
+          </aside>
 
-          {/* Mobile Help & Sign Out strip */}
-          <div className="flex items-center justify-between border-t border-brand-border/70 px-4 py-2.5 text-body-xs lg:hidden">
-            <Link to="/pages/contact" className="inline-flex items-center gap-1.5 text-brand-muted hover:text-brand-charcoal">
-              <Icon name="info" className="h-3.5 w-3.5" />
-              Need Help
-            </Link>
-            <button
-              type="button"
-              onClick={handleSignOut}
-              className="inline-flex items-center gap-1.5 font-semibold text-tier-original"
-            >
-              <Icon name="logout" className="h-3.5 w-3.5" />
-              Sign Out
-            </button>
-          </div>
-        </aside>
-
-        {/* Right Content Card */}
-        <section className="overflow-hidden rounded-xl border border-brand-border bg-white shadow-card">
-          {tab === 'overview' && <OverviewTab onTab={setTab} />}
-          {tab === 'orders' && <OrdersTab />}
-          {tab === 'reviews' && <ReviewsTab />}
-          {tab === 'profile' && <ProfileTab onOpenVerify={handleOpenVerifyModal} />}
-          {tab === 'rewards' && <RewardsTab />}
-          {tab === 'addresses' && <AddressesTab />}
-          {tab === 'preferences' && <PreferencesTab onOpenVerify={handleOpenVerifyModal} />}
-        </section>
-      </div>
-
-      {/* Email Verification Modal */}
-      <Modal
-        open={showVerifyModal}
-        onClose={() => setShowVerifyModal(false)}
-        title="Verify your email address"
-      >
-        <div className="space-y-4">
-          <p className="text-body-sm text-brand-muted">
-            We sent a 6-digit confirmation code to{' '}
-            <strong className="text-brand-charcoal">{user.email}</strong>.
-            Please check your email inbox and enter it below.
-          </p>
-
-          {verifyMsg && (
-            <p className="rounded border border-emerald-200 bg-emerald-50 p-2 text-body-xs text-emerald-800">
-              {verifyMsg}
-            </p>
-          )}
-
-          {verifyError && (
-            <p className="rounded border border-tier-original/30 bg-tier-originalSurface p-2 text-body-xs text-tier-original">
-              {verifyError}
-            </p>
-          )}
-
-          <form onSubmit={handleVerifySubmit} className="space-y-4">
-            <Input
-              label="6-Digit Verification Code"
-              required
-              maxLength={6}
-              value={verifyCode}
-              onChange={(e) => setVerifyCode(e.target.value)}
-              placeholder="Enter the 6-digit code"
-              className="text-center font-mono text-lg tracking-widest"
-            />
-
-            <div className="flex gap-2">
-              <Button type="submit" variant="primary" loading={verifyBusy} fullWidth>
-                Verify Now
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => setShowVerifyModal(false)}
-                className="border-brand-border"
-              >
-                Skip / Later
-              </Button>
-            </div>
-          </form>
-
-          <div className="flex items-center justify-between border-t border-brand-border pt-3 text-body-xs text-brand-muted">
-            <span>Did not receive it?</span>
-            <button
-              type="button"
-              onClick={handleOpenVerifyModal}
-              disabled={verifyBusy}
-              className="font-semibold text-brand-goldDark underline hover:text-brand-charcoal"
-            >
-              Resend code
-            </button>
-          </div>
+          {/* Right Content Card */}
+          <section className="overflow-hidden rounded-xl border border-brand-border bg-white shadow-card">
+            {tab === 'overview' && <OverviewTab onTab={setTab} />}
+            {tab === 'orders' && <OrdersTab />}
+            {tab === 'reviews' && <ReviewsTab />}
+            {tab === 'profile' && <ProfileTab onOpenVerify={handleOpenVerifyModal} />}
+            {tab === 'rewards' && <RewardsTab />}
+            {tab === 'addresses' && <AddressesTab />}
+            {tab === 'preferences' && <PreferencesTab onOpenVerify={handleOpenVerifyModal} />}
+          </section>
         </div>
-      </Modal>
-    </div>
-  )
+
+        {/* Email Verification Modal */}
+        <Modal
+          open={showVerifyModal}
+          onClose={() => setShowVerifyModal(false)}
+          title="Verify your email address"
+        >
+          <div className="space-y-4">
+            <p className="text-body-sm text-brand-muted">
+              We sent a 6-digit confirmation code to{' '}
+              <strong className="text-brand-charcoal">{user.email}</strong>.
+              Please check your email inbox and enter it below.
+            </p>
+
+            {verifyMsg && (
+              <p className="rounded border border-emerald-200 bg-emerald-50 p-2 text-body-xs text-emerald-800">
+                {verifyMsg}
+              </p>
+            )}
+
+            {verifyError && (
+              <p className="rounded border border-tier-original/30 bg-tier-originalSurface p-2 text-body-xs text-tier-original">
+                {verifyError}
+              </p>
+            )}
+
+            <form onSubmit={handleVerifySubmit} className="space-y-4">
+              <Input
+                label="6-Digit Verification Code"
+                required
+                maxLength={6}
+                value={verifyCode}
+                onChange={(e) => setVerifyCode(e.target.value)}
+                placeholder="Enter the 6-digit code"
+                className="text-center font-mono text-lg tracking-widest"
+              />
+
+              <div className="flex gap-2">
+                <Button type="submit" variant="primary" loading={verifyBusy} fullWidth>
+                  Verify Now
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => setShowVerifyModal(false)}
+                  className="border-brand-border"
+                >
+                  Skip / Later
+                </Button>
+              </div>
+            </form>
+
+            <div className="flex items-center justify-between border-t border-brand-border pt-3 text-body-xs text-brand-muted">
+              <span>Did not receive it?</span>
+              <button
+                type="button"
+                onClick={handleOpenVerifyModal}
+                disabled={verifyBusy}
+                className="font-semibold text-brand-goldDark underline hover:text-brand-charcoal"
+              >
+                Resend code
+              </button>
+            </div>
+          </div>
+        </Modal>
+      </div>
+      )
 }
 
-export default AccountPage
+      export default AccountPage

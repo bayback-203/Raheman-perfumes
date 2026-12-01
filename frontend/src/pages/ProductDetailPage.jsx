@@ -280,7 +280,6 @@ export function ProductDetailPage() {
         <EmptyState
           icon="search"
           title="We couldn't find that perfume"
-          description="It may have been removed, or the link has a typing mistake."
           actionLabel="Browse Perfumes"
           actionTo="/shop"
         />
@@ -871,7 +870,6 @@ export function ProductDetailPage() {
                   <EmptyState
                     icon="star"
                     title="No reviews yet"
-                    description="Be the first to review this fragrance once your order arrives."
                     className="py-10"
                   />
                 ) : (

@@ -481,7 +481,6 @@ export function CartPage() {
         <EmptyState
           icon="bag"
           title="Your bag is empty"
-          description="Nothing here yet. Explore our collection of perfumes and attars."
           actionLabel="Browse Fragrances"
           actionTo="/shop"
         />

@@ -177,7 +177,7 @@ export function CatalogueView({
   hero,
   loading = false,
   emptyTitle = 'No fragrances match these filters',
-  emptyDescription = 'Try loosening a filter or clearing the refinement panel to see the full collection.',
+  emptyDescription = '',
   emptyImage,
   onClearFiltersOverride,
   layout = 'sidebar',
@@ -362,7 +362,7 @@ export function CatalogueView({
                       unavailable
                         ? 'Please check your connection and refresh the page.'
                         : activeChips.length > 0
-                          ? emptyDescription
+                          ? emptyDescription || undefined
                           : undefined
                     }
                     actionLabel={

@@ -225,7 +225,6 @@ export function CheckoutPage() {
         <EmptyState
           icon="bag"
           title="Nothing to check out"
-          description="Your bag is empty. Add a fragrance first, then come back to complete your order."
           actionLabel="Browse Fragrances"
           actionTo="/shop"
         />
