@@ -135,7 +135,7 @@ export const COLLECTION_LABELS = {
 export const LONGEVITY_BANDS = [
   'Room Longevity (2-3 Hours)',
   'Moderate (4-5 Hours)',
-  'Moderate Longevity (4-5 Hours)',
+  'Moderate Longevity (4-8 Hours)',
   'Long Lasting (8-10 Hours)',
   'Long Lasting (10-12 Hours)',
   'Beast Mode (12-16 Hours)',
