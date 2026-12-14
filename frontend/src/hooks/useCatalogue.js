@@ -69,7 +69,9 @@ export function resolveProductTier(p) {
     tiers.push('Car Perfume')
   }
   if (p?.collections?.includes('combos')) tiers.push('Combo')
+  if (p?.collections?.includes('bakhoor') || /bakhoor|bakhour/i.test(p?.category ?? '')) tiers.push('Bakhoor')
   if (p?.collections?.includes('attars') || /attar/i.test(p?.category ?? '')) tiers.push('Attar')
+  if (p?.collections?.includes('mixing') || p?.collections?.includes('mixed')) tiers.push('Mixed')
   if (p?.collections?.includes('inspired')) tiers.push('Inspired')
   if (p?.collections?.includes('originals')) tiers.push('Original')
   if (!tiers.length) tiers.push('Original')
@@ -82,6 +84,8 @@ function matchesFilter(product, key, value) {
       return value.some((v) => {
         const tiers = resolveProductTier(product)
         if (v === 'Attar') return tiers.includes('Attar') || /attar/i.test(product.category ?? '') || product.collections?.includes('attars')
+        if (v === 'Bakhoor') return tiers.includes('Bakhoor') || /bakhoor|bakhour/i.test(product.category ?? '') || product.collections?.includes('bakhoor')
+        if (v === 'Mixed') return tiers.includes('Mixed') || product.collections?.includes('mixing') || product.collections?.includes('mixed')
         if (v === 'Combo') return tiers.includes('Combo') || product.collections?.includes('combos')
         if (v === 'Celebrity' || v === 'celebrities') {
           return (
