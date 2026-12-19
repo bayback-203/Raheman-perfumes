@@ -102,7 +102,7 @@ export function useShopActions() {
 }
 
 const BESTSELLER_TABS = [
-  { id: 'all', label: 'All', to: '/shop/best-sellers', shopLabel: 'Shop All' },
+  { id: 'perfume', label: 'Perfume', to: '/shop/best-sellers', shopLabel: 'Shop Perfumes' },
   { id: 'him', label: 'Him', to: '/shop/men', shopLabel: "Shop Men's" },
   { id: 'her', label: 'Her', to: '/shop/women', shopLabel: "Shop Women's" },
   { id: 'attar', label: 'Attar', to: '/shop/attars', shopLabel: 'Shop Attars' },
@@ -111,7 +111,6 @@ const BESTSELLER_TABS = [
 
 function matchesBestsellerTab(product, tabId) {
   if (!product) return false
-  if (tabId === 'all') return true
 
   const gender = String(product.gender || '').toLowerCase()
   const tier = String(product.tier || '').toLowerCase()
@@ -122,6 +121,36 @@ function matchesBestsellerTab(product, tabId) {
     ? product.collections.map((c) => String(c).toLowerCase())
     : []
 
+  const isAttar =
+    tier === 'attar' ||
+    category.includes('attar') ||
+    subCategory.includes('attar') ||
+    name.includes('attar') ||
+    collections.some((c) => c.includes('attar'))
+
+  const isBakhoor =
+    tier === 'bakhoor' ||
+    category.includes('bakhoor') ||
+    subCategory.includes('bakhoor') ||
+    name.includes('bakhoor') ||
+    name.includes('bakhour') ||
+    collections.some((c) => c.includes('bakhoor') || c.includes('bakhour'))
+
+  const isCarPerfume =
+    tier === 'car perfume' ||
+    category.includes('car') ||
+    subCategory.includes('car') ||
+    collections.some((c) => c === 'car' || c === 'car-perfume' || c === 'car-perfumes')
+
+  const isCombo =
+    tier === 'combo' ||
+    category.includes('combo') ||
+    subCategory.includes('combo') ||
+    collections.some((c) => c === 'combo' || c === 'combos')
+
+  if (tabId === 'perfume') {
+    return !isAttar && !isBakhoor && !isCarPerfume && !isCombo
+  }
   if (tabId === 'him') {
     return gender === 'men' || gender === 'unisex'
   }
@@ -129,23 +158,10 @@ function matchesBestsellerTab(product, tabId) {
     return gender === 'women' || gender === 'unisex'
   }
   if (tabId === 'attar') {
-    return (
-      tier === 'attar' ||
-      category.includes('attar') ||
-      subCategory.includes('attar') ||
-      name.includes('attar') ||
-      collections.some((c) => c.includes('attar'))
-    )
+    return isAttar
   }
   if (tabId === 'bakhoor') {
-    return (
-      tier === 'bakhoor' ||
-      category.includes('bakhoor') ||
-      subCategory.includes('bakhoor') ||
-      name.includes('bakhoor') ||
-      name.includes('bakhour') ||
-      collections.some((c) => c.includes('bakhoor') || c.includes('bakhour'))
-    )
+    return isBakhoor
   }
   return true
 }
@@ -156,7 +172,7 @@ export function BestSellers({ products }) {
   const showcase = useShowcase()
   const bestsellers = useBestsellers()
   const catalogue = useCatalogueProducts()
-  const [activeTab, setActiveTab] = useState('all')
+  const [activeTab, setActiveTab] = useState('perfume')
 
   const curatedList = products ?? bestsellers
 
