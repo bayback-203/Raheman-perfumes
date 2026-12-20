@@ -11,7 +11,7 @@ import { Icon } from '@/components/ui/Icon'
 import { Button } from '@/components/ui/Button'
 import { TierBadge, Chip } from '@/components/ui/Badge'
 import { Rating, RatingBreakdown } from '@/components/ui/Rating'
-import { SectionHeading } from '@/components/ui/SectionHeading'
+import { Breadcrumbs, SectionHeading } from '@/components/ui/SectionHeading'
 import { Tabs } from '@/components/ui/Tabs'
 import { QuantityStepper, EmptyState, Skeleton } from '@/components/ui/Feedback'
 import { CollapsiblePanel } from '@/components/ui/Accordion'
@@ -20,11 +20,19 @@ import { productGallery, productImage } from '@/data/productImages'
 import { ProductRail } from '@/components/product/ProductCard'
 import { useShopActions } from '@/components/home/Showcase'
 import { usePageMeta } from '@/hooks/usePageMeta'
-import { useJsonLd, buildProductSchema, buildProductBreadcrumbs } from '@/hooks/useJsonLd'
+import { useJsonLd, buildProductSchema, buildProductBreadcrumbs, getProductBreadcrumbItems } from '@/hooks/useJsonLd'
 import { productService, relatedProducts } from '@/services/productService'
 import { useCatalogueStore, useCatalogueProducts, useShowcase } from '@/store/catalogueStore'
-import { OCCASIONS } from '@/data/content'
+import { OCCASIONS, SHOP_NOTES } from '@/data/content'
 import { ratingBreakdown } from '@/lib/reviews'
+
+function findShopNote(noteText) {
+  const normalized = String(noteText ?? '').trim().toLowerCase()
+  if (!normalized) return null
+  return SHOP_NOTES.find((entry) =>
+    entry.keywords.some((kw) => new RegExp(`\\b${kw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i').test(normalized)),
+  ) ?? null
+}
 
 /** Note pyramid rendered as three columns. */
 function NotePyramid({ notes }) {
@@ -43,12 +51,24 @@ function NotePyramid({ notes }) {
           <p className="text-label-sm font-bold uppercase tracking-widest text-brand-goldDark">{row.label}</p>
           <p className="mt-1 text-body-sm text-brand-muted">{row.blurb}</p>
           <ul className="mt-3 space-y-2">
-            {row.values.map((note) => (
-              <li key={note} className="flex items-start gap-2.5 font-inter text-[17px] font-normal text-ink-variant sm:text-[18px]">
-                <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-brand-gold" />
-                {note}
-              </li>
-            ))}
+            {row.values.map((note) => {
+              const matched = findShopNote(note)
+              return (
+                <li key={note} className="flex items-start gap-2.5 font-inter text-[17px] font-normal text-ink-variant sm:text-[18px]">
+                  <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-brand-gold" />
+                  {matched ? (
+                    <Link
+                      to={`/shop?note=${encodeURIComponent(matched.id)}`}
+                      className="underline-offset-4 transition-colors hover:text-brand-goldDark hover:underline"
+                    >
+                      {note}
+                    </Link>
+                  ) : (
+                    <span>{note}</span>
+                  )}
+                </li>
+              )
+            })}
           </ul>
         </div>
       ))}
@@ -357,6 +377,17 @@ export function ProductDetailPage() {
       }),
     [product, slug, loading, variant, gallery, reviews, productMeta.description],
   )
+  const breadcrumbItems = useMemo(
+    () => getProductBreadcrumbItems(product, slug, loading),
+    [product, slug, loading],
+  )
+  const visibleBreadcrumbs = useMemo(() => {
+    if (!breadcrumbItems || breadcrumbItems.length === 0) return []
+    return breadcrumbItems.map((item, index) =>
+      index === breadcrumbItems.length - 1 ? { label: item.label } : item,
+    )
+  }, [breadcrumbItems])
+  const tierCollection = breadcrumbItems?.length === 4 ? breadcrumbItems[2] : null
   const breadcrumbSchema = useMemo(
     () => buildProductBreadcrumbs(product, slug, loading),
     [product, slug, loading],
@@ -441,6 +472,12 @@ export function ProductDetailPage() {
 
   return (
     <div className="pb-16">
+      {visibleBreadcrumbs.length > 0 && (
+        <div className="shell pt-4 sm:pt-5">
+          <Breadcrumbs items={visibleBreadcrumbs} />
+        </div>
+      )}
+
       {/* Main */}
       <section className="shell grid gap-6 py-5 sm:gap-8 sm:py-8 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)] lg:items-start lg:gap-x-16 lg:gap-y-6 lg:pt-10">
         {/* Gallery */}
@@ -547,7 +584,16 @@ export function ProductDetailPage() {
             ))}
           </div>
 
-          <p className="mt-4 text-label-sm font-semibold uppercase tracking-[0.16em] text-brand-muted">{product.brand}</p>
+          {product.brand && (
+            <p className="mt-4 text-label-sm font-semibold uppercase tracking-[0.16em] text-brand-muted">
+              <Link
+                to={`/shop?brand=${encodeURIComponent(product.brand)}`}
+                className="transition-colors hover:text-brand-goldDark hover:underline underline-offset-4"
+              >
+                {product.brand}
+              </Link>
+            </p>
+          )}
           <h1 className="mt-1.5 font-manrope text-[28px] font-semibold leading-tight tracking-tight text-brand-charcoal sm:text-[34px]">
             {product.name}
           </h1>
@@ -832,6 +878,21 @@ export function ProductDetailPage() {
                   All sales are strictly final. We follow a firm <strong>No Return, No Exchange &amp; No Replacement Policy</strong> once an order is packed or delivered.
                 </p>
               </div>
+              <p className="mt-3 text-body-xs text-brand-muted">
+                Read full{' '}
+                <Link to="/pages/shipping-policy" className="font-semibold text-brand-goldDark underline-offset-4 hover:underline">
+                  Shipping Policy
+                </Link>
+                ,{' '}
+                <Link to="/pages/return-refund" className="font-semibold text-brand-goldDark underline-offset-4 hover:underline">
+                  Return &amp; Cancellation Policy
+                </Link>{' '}
+                or{' '}
+                <Link to="/pages/faqs" className="font-semibold text-brand-goldDark underline-offset-4 hover:underline">
+                  Fragrance FAQs
+                </Link>
+                .
+              </p>
             </CollapsiblePanel>
           </div>
         </div>
@@ -877,6 +938,20 @@ export function ProductDetailPage() {
                 {product.tier === 'Original'
                   ? 'This is an authentic branded bottle, sourced directly through official distributors. We do not refill or reseal original bottles.'
                   : 'Our perfumers recreate this scent from pure French oils at up to 40% oil concentration — a unique blend that smells close to the one you already know.'}
+              </p>
+              <p className="mt-4 text-body-sm text-brand-muted">
+                {tierCollection && (
+                  <>
+                    Explore more in{' '}
+                    <Link to={tierCollection.to} className="font-semibold text-brand-goldDark underline-offset-4 hover:underline">
+                      {tierCollection.label}
+                    </Link>
+                    {' · '}
+                  </>
+                )}
+                <Link to="/pages/journal/top-middle-base-notes" className="font-semibold text-brand-goldDark underline-offset-4 hover:underline">
+                  How fragrance notes evolve
+                </Link>
               </p>
             </div>
           )}

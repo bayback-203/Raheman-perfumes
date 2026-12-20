@@ -1,4 +1,5 @@
 import { useEffect, useMemo } from 'react'
+import { Link } from '@/components/ui/AppLink'
 import { Icon } from '@/components/ui/Icon'
 import { Button } from '@/components/ui/Button'
 import { SectionHeading } from '@/components/ui/SectionHeading'
@@ -114,6 +115,17 @@ export function HomePage() {
                 Contact Us
               </Button>
             </div>
+            <p className="mt-4 text-body-sm text-brand-muted">
+              New to pure perfume oils? Read our{' '}
+              <Link to="/pages/journal" className="font-semibold text-brand-goldDark underline underline-offset-4">
+                Perfume Guides &amp; Tips
+              </Link>{' '}
+              or learn{' '}
+              <Link to="/pages/about" className="font-semibold text-brand-goldDark underline underline-offset-4">
+                About Raheman Perfumes
+              </Link>
+              .
+            </p>
           </div>
 
           <Accordion items={HOME_FAQ} />

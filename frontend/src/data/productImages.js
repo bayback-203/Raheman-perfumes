@@ -82,7 +82,12 @@ function hashSeed(seed) {
  */
 function galleryOf(record) {
   return (record?.images ?? [])
-    .map((entry) => asShot(typeof entry === 'string' ? entry : entry?.url))
+    .map((entry) => {
+      if (typeof entry === 'string') return asShot(entry)
+      if (!entry?.url) return null
+      const shot = asShot(entry.url)
+      return shot ? { ...shot, alt: typeof entry.alt === 'string' ? entry.alt.trim() : '' } : null
+    })
     .filter(Boolean)
 }
 

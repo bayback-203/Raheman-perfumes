@@ -116,7 +116,7 @@ export function buildBreadcrumbSchema(items) {
   }
 }
 
-export function buildProductBreadcrumbs(product, slug, loading = false) {
+export function getProductBreadcrumbItems(product, slug, loading = false) {
   if (loading || !product?.name || product.status === 'Draft') return null
   if (product.slug && slug && product.slug !== slug) return null
   const tierCrumb = product.tier ? TIER_BREADCRUMB_MAP[product.tier] : null
@@ -124,7 +124,12 @@ export function buildProductBreadcrumbs(product, slug, loading = false) {
   const items = [{ label: 'Home', to: '/' }, { label: 'Shop', to: '/shop' }]
   if (tierCrumb) items.push(tierCrumb)
   items.push({ label: product.name, to: canonicalPath })
-  return buildBreadcrumbSchema(items)
+  return items
+}
+
+export function buildProductBreadcrumbs(product, slug, loading = false) {
+  const items = getProductBreadcrumbItems(product, slug, loading)
+  return items ? buildBreadcrumbSchema(items) : null
 }
 
 export function buildProductSchema({
@@ -240,6 +245,44 @@ export function buildFaqSchema(sections = []) {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
     mainEntity,
+  }
+}
+
+export function buildArticleSchema({
+  title,
+  description,
+  url,
+  datePublished,
+  image,
+} = {}) {
+  if (!title || !url) return null
+  const articleUrl = /^https?:\/\//i.test(url)
+    ? url
+    : `${CANONICAL_ORIGIN}${url.startsWith('/') ? url : `/${url}`}`
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: title,
+    ...(description ? { description } : {}),
+    ...(datePublished ? { datePublished } : {}),
+    mainEntityOfPage: {
+      '@type': 'WebPage',
+      '@id': articleUrl,
+    },
+    image: resolveSocialImageUrl(image || '/compose.png'),
+    author: {
+      '@type': 'Organization',
+      name: SITE_NAME,
+      url: `${CANONICAL_ORIGIN}/`,
+    },
+    publisher: {
+      '@type': 'Organization',
+      name: SITE_NAME,
+      logo: {
+        '@type': 'ImageObject',
+        url: `${CANONICAL_ORIGIN}/logo.png`,
+      },
+    },
   }
 }
 

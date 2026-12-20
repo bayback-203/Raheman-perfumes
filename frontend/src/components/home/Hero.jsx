@@ -140,7 +140,7 @@ export function Hero() {
             <img
               key={`hero-custom-${src}-${index}`}
               src={src}
-              alt="Raheman Perfumes hero showcase"
+              alt={`Raheman Perfumes luxury fragrance showcase${slides.length > 1 ? ` slide ${index + 1}` : ''}`}
               decoding="async"
               referrerPolicy="no-referrer"
               className={cn(
@@ -292,7 +292,7 @@ export function Hero() {
                   <img
                     key={`hero-mobile-custom-${src}-${index}`}
                     src={src}
-                    alt="Raheman Perfumes hero showcase"
+                    alt={`Raheman Perfumes featured fragrance showcase${slides.length > 1 ? ` slide ${index + 1}` : ''}`}
                     decoding="async"
                     referrerPolicy="no-referrer"
                     className={cn(
@@ -378,7 +378,7 @@ export function Pillars() {
               <div className="aspect-square w-full overflow-hidden rounded-lg border border-[#EFE3CF] bg-white">
                 <img
                   src={pillar.photo}
-                  alt={pillar.title}
+                  alt={`${pillar.title} collection at Raheman Perfumes`}
                   loading="lazy"
                   decoding="async"
                   className="h-full w-full object-cover"
@@ -414,7 +414,7 @@ export function GenderShowcase() {
             >
               <img
                 src={segment.image}
-                alt={segment.label}
+                alt={`${segment.label} perfumes collection`}
                 loading="lazy"
                 decoding="async"
                 className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
@@ -456,7 +456,7 @@ export function OccasionGrid() {
             >
               <img
                 src={occasion.image}
-                alt={occasion.label}
+                alt={`${occasion.label} perfumes collection`}
                 loading="lazy"
                 decoding="async"
                 className="h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-105"

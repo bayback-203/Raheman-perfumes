@@ -287,6 +287,28 @@ export function OffersPage() {
         <div className="mt-6 max-w-3xl">
           <Accordion items={OFFER_TERMS} allowMultiple />
         </div>
+        <div className="mt-10 border-t border-brand-border pt-6">
+          <p className="text-body-sm font-semibold text-brand-charcoal">
+            Browse Collections
+          </p>
+          <div className="mt-3 flex flex-wrap gap-2.5">
+            {[
+              { label: 'Shop All Fragrances', to: '/shop' },
+              { label: 'Original Perfumes', to: '/shop/originals' },
+              { label: 'Inspired Perfumes', to: '/shop/inspired' },
+              { label: 'Bakhoor Collection', to: '/shop/bakhoor' },
+              { label: 'Perfume Guides', to: '/pages/journal' },
+            ].map((item) => (
+              <Link
+                key={item.to}
+                to={item.to}
+                className="inline-flex items-center gap-1.5 rounded-full border border-brand-border bg-white px-4 py-1.5 text-body-xs font-semibold text-brand-charcoal transition hover:border-brand-gold hover:text-brand-goldDark"
+              >
+                {item.label}
+              </Link>
+            ))}
+          </div>
+        </div>
       </section>
     </div>
   )

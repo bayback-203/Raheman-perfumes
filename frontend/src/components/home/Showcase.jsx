@@ -543,7 +543,7 @@ export function ShopByNotes() {
                 <div className="aspect-square w-full overflow-hidden rounded-lg border border-[#F0E7D5] bg-[#FAF7EE]">
                   <img
                     src={note.image}
-                    alt={note.label}
+                    alt={`${note.label} fragrance note`}
                     loading="lazy"
                     decoding="async"
                     className="h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-105"

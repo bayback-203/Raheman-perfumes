@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { Link } from '@/components/ui/AppLink'
 import cn from '@/lib/cn'
 import { Icon } from '@/components/ui/Icon'
 import { Button } from '@/components/ui/Button'
@@ -182,6 +183,7 @@ export function CatalogueView({
   onClearFiltersOverride,
   layout = 'sidebar',
   lockTier = false,
+  relatedLinks = [],
 }) {
   const [variant, setVariant] = useState('grid')
   const [columns, setColumns] = useState(() => {
@@ -415,6 +417,25 @@ export function CatalogueView({
                   <Pagination page={page} totalPages={totalPages} onChange={setPage} />
                 </div>
               </>
+            )}
+
+            {Array.isArray(relatedLinks) && relatedLinks.length > 0 && (
+              <section className="mt-6 border-t border-[#EFE5D5] pb-8 pt-6">
+                <h2 className="text-label-sm font-bold uppercase tracking-[0.16em] text-brand-muted">
+                  Explore Collections &amp; Guides
+                </h2>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {relatedLinks.map((item) => (
+                    <Link
+                      key={item.to}
+                      to={item.to}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-brand-border bg-white px-3.5 py-1.5 text-body-xs font-semibold text-brand-charcoal transition hover:border-brand-gold hover:text-brand-goldDark"
+                    >
+                      {item.label}
+                    </Link>
+                  ))}
+                </div>
+              </section>
             )}
           </div>
         </div>

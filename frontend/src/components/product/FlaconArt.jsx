@@ -180,7 +180,10 @@ export function FlaconStage({
   const palette = TIER_GLASS[tier] ?? TIER_GLASS.Original
   const shot = asShot(image)
   const alternate = asShot(hoverImage)
-  const alt = label ? `${label} bottle` : 'Perfume bottle'
+  const fallbackAlt = label
+    ? `${label}${sublabel ? ` ${sublabel}` : ''} perfume bottle`
+    : 'Raheman Perfumes fragrance bottle'
+  const alt = shot?.alt || fallbackAlt
 
   // Both faces sit on the same plate: the shot underneath, the alternate
   // stacked above it and dissolved in on hover only if an alternate shot exists.

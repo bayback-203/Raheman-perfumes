@@ -42,6 +42,7 @@ export function CombosPage() {
       <ShopBanner
         collection="combos"
         title="Perfume Combos & Gift Sets"
+        subtitle="Curated perfume combos and multi-bottle gift sets at Raheman Perfumes. Browse available sets below or explore individual fragrances and bakhoor packs."
       />
 
       <CatalogueView
@@ -49,7 +50,14 @@ export function CombosPage() {
         loading={loading}
         emptyImage="/states/state-combos-coming.png"
         emptyTitle="Curated Combo Sets Coming Soon"
+        emptyDescription="Combo bundles are being curated. In the meantime, explore our Original Branded Perfumes, Bakhoor collections, or Bottle Size Guide."
         lockTier
+        relatedLinks={[
+          { label: 'Original Branded Perfumes', to: '/shop/originals' },
+          { label: 'Bakhoor Collection', to: '/shop/bakhoor' },
+          { label: 'Bottle Size Guide', to: '/pages/size-guide' },
+          { label: 'Active Offers & Deals', to: '/offers' },
+        ]}
       />
     </>
   )

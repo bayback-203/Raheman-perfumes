@@ -36,7 +36,7 @@ const BANNER_IMAGES = {
 /**
  * Shared hero banner used across the Shop, Original, and Best Sellers pages.
  */
-export function ShopBanner({ collection, title, eyebrow, imageOverride }) {
+export function ShopBanner({ collection, title, eyebrow, subtitle, imageOverride }) {
   const [searchParams] = useSearchParams()
   const sort = searchParams.get('sort')
   const visualSrc = imageOverride || BANNER_IMAGES[collection] || BANNER_IMAGES.default
@@ -142,6 +142,11 @@ export function ShopBanner({ collection, title, eyebrow, imageOverride }) {
         <h1 className="mt-1 font-cormorant text-2xl font-medium tracking-tight text-brand-charcoal sm:text-3xl lg:text-4xl">
           {title}
         </h1>
+        {subtitle && (
+          <p className="mt-1.5 max-w-2xl text-body-sm leading-relaxed text-brand-muted">
+            {subtitle}
+          </p>
+        )}
 
         <div className="no-scrollbar -mx-4 mt-3 flex flex-nowrap items-center gap-2.5 overflow-x-auto px-4 pb-1 pt-1 sm:mx-0 sm:mt-3.5 sm:flex-wrap sm:gap-3 sm:overflow-visible sm:px-0">
           {pills.map((pill) => {

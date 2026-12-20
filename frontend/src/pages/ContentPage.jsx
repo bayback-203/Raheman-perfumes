@@ -9,7 +9,7 @@ import { Modal } from '@/components/ui/Modal'
 import { Input, Textarea, Select } from '@/components/ui/Form'
 import { toast } from '@/store/uiStore'
 import { usePageMeta } from '@/hooks/usePageMeta'
-import { useJsonLd, buildBreadcrumbSchema, buildFaqSchema } from '@/hooks/useJsonLd'
+import { useJsonLd, buildBreadcrumbSchema, buildFaqSchema, buildArticleSchema } from '@/hooks/useJsonLd'
 import { api, API_ORIGIN } from '@/lib/api'
 import { NotFoundPage } from './NotFoundPage'
 
@@ -427,12 +427,19 @@ const PAGES = {
         kind: 'posts',
         items: [
           {
+            slug: 'cambodian-vs-hindi-oud',
             tag: 'Oils',
             title: 'Why Cambodian Oud Smells Different From Hindi Oud',
             excerpt:
               'Same wood, different climate, very different smell. Learn what makes Cambodian oud sweet and smooth while Hindi oud is strong and earthy.',
             date: '2026-08-14',
             readTime: '7 min read',
+            relatedLinks: [
+              { label: 'Oud Fragrances', to: '/shop?note=oud' },
+              { label: 'Bakhoor Collection', to: '/shop/bakhoor' },
+              { label: 'Manasik Ameer Al Oud', to: '/product/manasik-ameer-al-oud-original-white-oud-100-ml-eau-de-parfum' },
+              { label: 'Bakhoor Al Oud', to: '/product/bakhoor-al-oud' },
+            ],
             body: [
               'Oud, known scientifically as Aquilaria agallocha, transforms into liquid gold only when the tree is naturally inoculated with specialized fungal flora. Yet, an oud connoisseur can blind-smell Cambodian agarwood and distinguish it within seconds from wild Assam Hindi oud.',
               'The secret lies in the microclimate and traditional distillation techniques. Cambodian oud trees flourish along the humid, tropical coastal ranges of Koh Kong and Pursat. During hydro-distillation, the resin yields high concentrations of balsamic esters and sweet sesquiterpenes. The initial aroma greets the senses with sun-drenched dried apricots, wild fig, caramelized dates, and a glowing golden honey undertone with almost zero aggressive funk.',
@@ -441,12 +448,18 @@ const PAGES = {
             ],
           },
           {
+            slug: 'top-middle-base-notes',
             tag: 'Guide',
             title: 'Understanding Top, Middle & Base Notes',
             excerpt:
               'What you smell in the first 10 minutes is different from what stays after 4 hours. Here is a simple way to test a perfume before buying.',
             date: '2026-07-29',
             readTime: '6 min read',
+            relatedLinks: [
+              { label: 'Shop All Fragrances', to: '/shop' },
+              { label: 'Lattafa Khamrah', to: '/product/lattafa-khamrah' },
+              { label: 'Fragrance FAQs', to: '/pages/faqs' },
+            ],
             body: [
               'Every master fragrance is an olfactory pyramid of evaporative physics. When you spray a fine French parfum, the lighter molecules with lower boiling points take flight first, while dense resins linger on your skin until dawn.',
               'Top Notes (0–15 Minutes): These are your first impression. Volatile citrus fruits (bergamot, frozen lemon, pink grapefruit) and aromatic herbs (mint, cardamom, lavender) burst forth immediately. Never judge a perfume solely on its opening spray.',
@@ -456,12 +469,18 @@ const PAGES = {
             ],
           },
           {
+            slug: 'why-resting-perfumes-lasts-longer',
             tag: 'Craft',
             title: 'Why Resting Perfumes Makes Them Last Longer',
             excerpt:
               'Letting a freshly mixed bottle sit in cool dark glass helps the oils settle together so the smell is smoother and stays longer.',
             date: '2026-07-02',
             readTime: '5 min read',
+            relatedLinks: [
+              { label: 'Inspired Perfumes', to: '/shop/inspired' },
+              { label: 'Bottle Size Guide', to: '/pages/size-guide' },
+              { label: 'Fragrance FAQs', to: '/pages/faqs' },
+            ],
             body: [
               'In commercial mass production, perfumes are mixed and rushed to retail shelves within 48 hours. In haute parfumerie, however, patience is an essential ingredient.',
               'Maceration and maturation are biochemical phenomena. When pure concentrated perfume oils are combined with perfumer’s alcohol, microscopic chemical bonds take weeks to stabilize into cohesive molecular clusters.',
@@ -470,12 +489,19 @@ const PAGES = {
             ],
           },
           {
+            slug: 'how-to-choose-signature-scent',
             tag: 'Buying',
             title: 'How To Choose Your Signature Scent',
             excerpt:
               'A practical guide to matching top, heart, and base notes with Indian weather and daily occasions.',
             date: '2026-06-18',
             readTime: '6 min read',
+            relatedLinks: [
+              { label: 'Everyday Perfumes', to: '/shop/everyday' },
+              { label: 'Office Perfumes', to: '/shop/office' },
+              { label: 'Date Night Perfumes', to: '/shop/date-night' },
+              { label: 'Ajmal Scent of the Ocean', to: '/product/ajmal-scent-of-the-ocean-100-ml-eau-de-parfum' },
+            ],
             body: [
               'Finding your signature scent is not about following fleeting celebrity trends; it is about matching your fragrance profile with your daily lifestyle, climate, and body chemistry.',
               'For Hot & Humid Days: High heat accelerates evaporation. Heavy sweet vanillas or dense leathers can become cloying and overwhelming. Instead, gravitate toward crisp aquatic, frozen citrus, marine, and green vetiver compositions that stay fresh and uplifting all day.',
@@ -484,12 +510,18 @@ const PAGES = {
             ],
           },
           {
+            slug: 'storing-perfume-indian-summer',
             tag: 'Care',
             title: 'Storing Perfume In An Indian Summer',
             excerpt:
               'High heat and humidity can weaken fresh scents fast. Keep bottles in a cool, dark drawer away from windows.',
             date: '2026-05-30',
             readTime: '4 min read',
+            relatedLinks: [
+              { label: 'Original Branded Perfumes', to: '/shop/originals' },
+              { label: 'Fragrance FAQs', to: '/pages/faqs' },
+              { label: 'Bottle Size Guide', to: '/pages/size-guide' },
+            ],
             body: [
               'Indian summers bring intense heat and fluctuating humidity that can quietly ruin even the most expensive luxury fragrance if stored improperly.',
               'The three enemies of fine perfume are direct UV light, fluctuating heat, and high moisture. Bathrooms are notoriously the worst place to keep your perfumes: hot shower steam and humidity seep into atomizers and cause oxidation.',
@@ -497,12 +529,19 @@ const PAGES = {
             ],
           },
           {
+            slug: 'sandalwood-spot-real-quality',
             tag: 'Oils',
             title: 'Sandalwood: How To Spot Real Quality',
             excerpt:
               'Pure sandalwood oil grows slowly and is often mixed with fillers by cheap sellers. Here is what we check before buying.',
             date: '2026-05-09',
             readTime: '6 min read',
+            relatedLinks: [
+              { label: 'Sandalwood Scents', to: '/shop?note=sandalwood' },
+              { label: 'Ajmal Scent of the Ocean', to: '/product/ajmal-scent-of-the-ocean-100-ml-eau-de-parfum' },
+              { label: 'Original Perfumes', to: '/shop/originals' },
+              { label: 'About Raheman Perfumes', to: '/pages/about' },
+            ],
             body: [
               'True Mysore Sandalwood (Santalum album) is one of the most revered and adulterated natural essences in the global fragrance industry.',
               'Synthetic substitutes like Polysantol or Javanol offer immediate woody projection, but they lack the multidimensional creamy, buttery, milky warmth that develops only from 30-year-old mature heartwood.',
@@ -1085,61 +1124,165 @@ function Section({ section }) {
   )
 }
 
+const JOURNAL_ARTICLES = PAGES.journal.sections[0].items
+
 function PostsSection({ section }) {
-  const [activePost, setActivePost] = useState(null)
+  return (
+    <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      {section.items.map((post) => (
+        <Link
+          key={post.slug}
+          to={`/pages/journal/${post.slug}`}
+          className="card-surface card-lift group flex flex-col p-6 transition hover:border-brand-gold/60 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold"
+        >
+          <div className="flex items-center justify-between">
+            <span className="text-label-sm font-bold uppercase tracking-wider text-brand-goldDark">{post.tag}</span>
+            <span className="text-xs font-semibold text-brand-goldDark transition-transform group-hover:translate-x-0.5">
+              Read Guide →
+            </span>
+          </div>
+          <h2 className="mt-3 font-serif text-xl font-semibold leading-snug text-brand-charcoal transition-colors group-hover:text-brand-goldDark">
+            {post.title}
+          </h2>
+          <p className="mt-3 flex-1 text-body-sm leading-relaxed text-brand-muted">{post.excerpt}</p>
+          <p className="mt-5 flex items-center gap-3 border-t border-brand-border pt-4 text-body-sm text-brand-muted">
+            <span>{new Date(post.date).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}</span>
+            <span aria-hidden="true">·</span>
+            <span>{post.readTime}</span>
+          </p>
+        </Link>
+      ))}
+    </div>
+  )
+}
+
+export function JournalArticlePage() {
+  const { articleSlug } = useParams()
+  const article = JOURNAL_ARTICLES.find((item) => item.slug === articleSlug)
+
+  usePageMeta({
+    title: article ? article.title : 'Page Not Found',
+    description: article
+      ? article.excerpt
+      : 'The requested perfume guide could not be found on Raheman Perfumes.',
+    canonical: article ? `/pages/journal/${article.slug}` : false,
+    image: '/compose.png',
+    type: article ? 'article' : 'website',
+    noIndex: !article,
+  })
+
+  const articleSchema = useMemo(() => {
+    if (!article) return null
+    return buildArticleSchema({
+      title: article.title,
+      description: article.excerpt,
+      url: `/pages/journal/${article.slug}`,
+      datePublished: article.date,
+      image: '/compose.png',
+    })
+  }, [article])
+
+  const breadcrumbSchema = useMemo(() => {
+    if (!article) return null
+    return buildBreadcrumbSchema([
+      { label: 'Home', to: '/' },
+      { label: 'Perfume Guides & Tips', to: '/pages/journal' },
+      { label: article.title, to: `/pages/journal/${article.slug}` },
+    ])
+  }, [article])
+
+  useJsonLd('article', articleSchema)
+  useJsonLd('breadcrumb', breadcrumbSchema)
+
+  if (!article) return <NotFoundPage />
+
+  const otherArticles = JOURNAL_ARTICLES.filter((item) => item.slug !== article.slug).slice(0, 3)
 
   return (
-    <>
-      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {section.items.map((post) => (
-          <article
-            key={post.title}
-            onClick={() => setActivePost(post)}
-            className="card-surface card-lift group flex flex-col p-6 cursor-pointer transition hover:border-brand-gold/60 hover:shadow-md"
-          >
-            <div className="flex items-center justify-between">
-              <span className="text-label-sm font-bold uppercase tracking-wider text-brand-goldDark">{post.tag}</span>
-              <span className="text-xs font-semibold text-brand-goldDark group-hover:translate-x-0.5 transition-transform">
-                Read Guide →
-              </span>
-            </div>
-            <h3 className="mt-3 font-serif text-xl font-semibold leading-snug text-brand-charcoal transition-colors group-hover:text-brand-goldDark">
-              {post.title}
-            </h3>
-            <p className="mt-3 flex-1 text-body-sm leading-relaxed text-brand-muted">{post.excerpt}</p>
-            <p className="mt-5 flex items-center gap-3 border-t border-brand-border pt-4 text-body-sm text-brand-muted">
-              <span>{new Date(post.date).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}</span>
-              <span aria-hidden="true">·</span>
-              <span>{post.readTime}</span>
-            </p>
-          </article>
-        ))}
-      </div>
+    <div>
+      <section className="border-b border-brand-border bg-white">
+        <div className="shell py-10 lg:py-14">
+          <Breadcrumbs
+            items={[
+              { label: 'Home', to: '/' },
+              { label: 'Perfume Guides & Tips', to: '/pages/journal' },
+              { label: article.title },
+            ]}
+            className="mb-5"
+          />
+          <span className="text-label-sm font-bold uppercase tracking-[0.16em] text-brand-goldDark">
+            {article.tag}
+          </span>
+          <h1 className="mt-2 max-w-4xl font-serif text-[30px] font-medium leading-tight text-brand-charcoal sm:text-[40px]">
+            {article.title}
+          </h1>
+          <p className="mt-3 max-w-3xl text-body-md leading-relaxed text-brand-muted">
+            {article.excerpt}
+          </p>
+          <p className="mt-4 flex items-center gap-3 text-body-sm text-brand-muted">
+            <span>{new Date(article.date).toLocaleDateString('en-IN', { day: '2-digit', month: 'long', year: 'numeric' })}</span>
+            <span aria-hidden="true">·</span>
+            <span>{article.readTime}</span>
+          </p>
+        </div>
+      </section>
 
-      <Modal
-        open={Boolean(activePost)}
-        onClose={() => setActivePost(null)}
-        title={activePost?.title}
-        size="lg"
-      >
-        {activePost && (
-          <div className="space-y-4 pt-1 text-brand-charcoal">
-            <div className="flex items-center gap-3 border-b border-brand-border/70 pb-3 text-xs text-brand-muted">
-              <span className="font-bold uppercase tracking-wider text-brand-goldDark">{activePost.tag}</span>
-              <span>·</span>
-              <span>{new Date(activePost.date).toLocaleDateString('en-IN', { day: '2-digit', month: 'long', year: 'numeric' })}</span>
-              <span>·</span>
-              <span>{activePost.readTime}</span>
-            </div>
-            <div className="space-y-3.5 text-sm leading-relaxed text-ink-variant">
-              {(activePost.body || [activePost.excerpt]).map((paragraph, idx) => (
-                <p key={idx}>{paragraph}</p>
+      <article className="shell py-10 lg:py-14">
+        <div className="max-w-3xl space-y-5 text-body-lg leading-relaxed text-ink-variant">
+          {(article.body || [article.excerpt]).map((paragraph, idx) => (
+            <p key={idx}>{paragraph}</p>
+          ))}
+        </div>
+
+        {Array.isArray(article.relatedLinks) && article.relatedLinks.length > 0 && (
+          <section className="mt-10 max-w-3xl rounded-xl border border-brand-border bg-brand-cream/40 p-6">
+            <h2 className="font-serif text-xl font-medium text-brand-charcoal">
+              Explore Related Collections &amp; Fragrances
+            </h2>
+            <div className="mt-4 flex flex-wrap gap-2.5">
+              {article.relatedLinks.map((link) => (
+                <Link
+                  key={link.to}
+                  to={link.to}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-brand-border bg-white px-4 py-2 text-body-sm font-semibold text-brand-charcoal transition hover:border-brand-gold hover:text-brand-goldDark"
+                >
+                  {link.label}
+                  <Icon name="arrow-right" className="h-3.5 w-3.5" />
+                </Link>
               ))}
             </div>
-          </div>
+          </section>
         )}
-      </Modal>
-    </>
+
+        <section className="mt-12 border-t border-brand-border pt-10">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="font-serif text-2xl font-medium text-brand-charcoal">
+              More Perfume Guides
+            </h2>
+            <Link to="/pages/journal" className="link-underline text-body-sm font-semibold text-brand-goldDark">
+              View All Guides
+            </Link>
+          </div>
+          <div className="mt-6 grid gap-5 sm:grid-cols-3">
+            {otherArticles.map((entry) => (
+              <Link
+                key={entry.slug}
+                to={`/pages/journal/${entry.slug}`}
+                className="card-surface card-lift group flex flex-col p-5 transition hover:border-brand-gold/60"
+              >
+                <span className="text-label-sm font-bold uppercase tracking-wider text-brand-goldDark">
+                  {entry.tag}
+                </span>
+                <h3 className="mt-2 font-serif text-lg font-semibold leading-snug text-brand-charcoal group-hover:text-brand-goldDark">
+                  {entry.title}
+                </h3>
+                <p className="mt-2 line-clamp-2 text-body-sm text-brand-muted">{entry.excerpt}</p>
+              </Link>
+            ))}
+          </div>
+        </section>
+      </article>
+    </div>
   )
 }
 
@@ -1188,6 +1331,15 @@ export function ContentPage() {
       )}
 
       <div className="shell py-12 lg:py-16">
+        {slug === 'contact' && (
+          <header className="mb-8 max-w-4xl">
+            <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: page.title }]} className="mb-4" />
+            <h1 className="font-serif text-[30px] font-medium leading-tight text-brand-charcoal sm:text-[40px]">
+              {page.title}
+            </h1>
+            <p className="mt-2 text-body-md text-brand-muted">{page.subtitle}</p>
+          </header>
+        )}
         <div className="max-w-4xl space-y-10">
           {page.sections.map((section, index) => (
             <Section key={section.heading ?? `section-${index}`} section={section} />

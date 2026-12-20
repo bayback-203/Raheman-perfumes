@@ -20,7 +20,7 @@ import { SignInPage } from '@/pages/SignInPage'
 import { ResetPasswordPage } from '@/pages/ResetPasswordPage'
 import { OrderTrackingPage } from '@/pages/OrderTrackingPage'
 import { OffersPage } from '@/pages/OffersPage'
-import { ContentPage } from '@/pages/ContentPage'
+import { ContentPage, JournalArticlePage } from '@/pages/ContentPage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
 
 /**
@@ -40,6 +40,19 @@ export function AppRoutes() {
         <Route path="shop" element={<ShopPage />} />
         <Route path="shop/originals" element={<OriginalPerfumesPage />} />
         <Route path="shop/inspired" element={<InspiredMixingPage />} />
+        {/* Alias collection URLs consolidated to primary canonical destinations */}
+        <Route path="shop/original" element={<Navigate to="/shop/originals" replace />} />
+        <Route path="shop/attar" element={<Navigate to="/shop/attars" replace />} />
+        <Route path="shop/bestseller" element={<Navigate to="/shop/best-sellers" replace />} />
+        <Route path="shop/bestsellers" element={<Navigate to="/shop/best-sellers" replace />} />
+        <Route path="shop/combo" element={<Navigate to="/combos" replace />} />
+        <Route path="shop/combos" element={<Navigate to="/combos" replace />} />
+        <Route path="shop/new" element={<Navigate to="/shop/new-arrivals" replace />} />
+        <Route path="shop/celebrity" element={<Navigate to="/shop/celebrities" replace />} />
+        <Route path="shop/celebrity-perfumes" element={<Navigate to="/shop/celebrities" replace />} />
+        <Route path="shop/car" element={<Navigate to="/shop/car-perfumes" replace />} />
+        <Route path="shop/car-perfume" element={<Navigate to="/shop/car-perfumes" replace />} />
+        <Route path="shop/mixed" element={<Navigate to="/shop/mixing" replace />} />
         <Route path="shop/:collection" element={<ShopPage />} />
         <Route path="product/:slug" element={<ProductDetailPage />} />
         <Route path="search" element={<SearchResultsPage />} />
@@ -58,6 +71,7 @@ export function AppRoutes() {
         <Route path="track-order" element={<OrderTrackingPage />} />
 
         {/* Editorial + legal */}
+        <Route path="pages/journal/:articleSlug" element={<JournalArticlePage />} />
         <Route path="pages/:slug" element={<ContentPage />} />
 
         {/* Legacy aliases kept so old links keep working */}
