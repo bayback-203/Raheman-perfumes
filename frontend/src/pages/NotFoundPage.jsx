@@ -1,7 +1,7 @@
 import { Link } from '@/components/ui/AppLink'
 import { Icon } from '@/components/ui/Icon'
 import { Button } from '@/components/ui/Button'
-import { useDocumentTitle } from '@/hooks/useDocumentTitle'
+import { usePageMeta } from '@/hooks/usePageMeta'
 
 const SUGGESTIONS = [
   { label: 'Shop All Fragrances', to: '/shop', icon: 'bag' },
@@ -12,7 +12,12 @@ const SUGGESTIONS = [
 ]
 
 export function NotFoundPage() {
-  useDocumentTitle('Page Not Found')
+  usePageMeta({
+    title: 'Page Not Found',
+    description: 'The requested page could not be found on Raheman Perfumes.',
+    canonical: false,
+    noIndex: true,
+  })
 
   return (
     <div className="shell flex min-h-[70vh] flex-col items-center justify-center py-16 text-center">

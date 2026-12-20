@@ -14,11 +14,16 @@ import { FlaconStage } from '@/components/product/FlaconArt'
 import { productImage } from '@/data/productImages'
 import { ProductRail } from '@/components/product/ProductCard'
 import { useShopActions } from '@/components/home/Showcase'
-import { useDocumentTitle } from '@/hooks/useDocumentTitle'
+import { usePageMeta } from '@/hooks/usePageMeta'
 import { useBestsellers, useCatalogueProducts, useCatalogueStore } from '@/store/catalogueStore'
 
 export function WishlistPage() {
-  useDocumentTitle('My Wishlist')
+  usePageMeta({
+    title: 'My Wishlist',
+    description: 'View and manage your saved fragrances on Raheman Perfumes.',
+    canonical: false,
+    noIndex: true,
+  })
 
   const items = useWishlistStore((state) => state.items)
   const remove = useWishlistStore((state) => state.remove)

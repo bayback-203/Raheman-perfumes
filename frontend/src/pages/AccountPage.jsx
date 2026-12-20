@@ -15,7 +15,7 @@ import { Modal } from '@/components/ui/Modal'
 import { EmptyState } from '@/components/ui/Feedback'
 import { FlaconStage } from '@/components/product/FlaconArt'
 import { productImage } from '@/data/productImages'
-import { useDocumentTitle } from '@/hooks/useDocumentTitle'
+import { usePageMeta } from '@/hooks/usePageMeta'
 import { ORDER_STATUS, formatOrderStatus } from '@/data/account'
 import { AddressFields, districtsMatch } from '@/components/ui/AddressFields'
 import { pincodeDetails } from '@/services/postalApi'
@@ -1329,7 +1329,12 @@ function OrdersTab() {
 }
 
       export function AccountPage() {
-        useDocumentTitle('My Account')
+        usePageMeta({
+          title: 'My Account',
+          description: 'Manage your Raheman Perfumes profile, saved addresses and orders.',
+          canonical: false,
+          noIndex: true,
+        })
 
   const [searchParams, setSearchParams] = useSearchParams()
   const user = useAuthStore((state) => state.user)

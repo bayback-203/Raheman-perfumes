@@ -14,7 +14,7 @@ import { pincodeDetails } from '@/services/postalApi'
 import { EmptyState, Skeleton } from '@/components/ui/Feedback'
 import { FlaconStage } from '@/components/product/FlaconArt'
 import { productImage } from '@/data/productImages'
-import { useDocumentTitle } from '@/hooks/useDocumentTitle'
+import { usePageMeta } from '@/hooks/usePageMeta'
 import { SHIPPING_METHODS, PAYMENT_METHODS } from '@/data/content'
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -103,7 +103,12 @@ function MiniQtyStepper({ count, onIncrement, onDecrement, itemLabel }) {
 }
 
 export function CheckoutPage() {
-  useDocumentTitle('Secure Checkout')
+  usePageMeta({
+    title: 'Secure Checkout',
+    description: 'Complete your Raheman Perfumes order with secure shipping and payment options.',
+    canonical: false,
+    noIndex: true,
+  })
 
   const navigate = useNavigate()
   const location = useLocation()

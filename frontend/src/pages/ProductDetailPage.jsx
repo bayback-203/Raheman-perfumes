@@ -19,7 +19,7 @@ import { FlaconStage } from '@/components/product/FlaconArt'
 import { productGallery, productImage } from '@/data/productImages'
 import { ProductRail } from '@/components/product/ProductCard'
 import { useShopActions } from '@/components/home/Showcase'
-import { useDocumentTitle } from '@/hooks/useDocumentTitle'
+import { usePageMeta } from '@/hooks/usePageMeta'
 import { productService, relatedProducts } from '@/services/productService'
 import { useCatalogueStore, useCatalogueProducts, useShowcase } from '@/store/catalogueStore'
 import { OCCASIONS } from '@/data/content'
@@ -82,6 +82,89 @@ function ReviewCard({ review }) {
   )
 }
 
+function trimDescription(text, maxLength = 158) {
+  const normalized = String(text ?? '').replace(/\s+/g, ' ').trim()
+  if (!normalized || normalized.length <= maxLength) return normalized
+  const slice = normalized.slice(0, maxLength - 1)
+  const lastSpace = slice.lastIndexOf(' ')
+  return `${(lastSpace > 80 ? slice.slice(0, lastSpace) : slice).trim()}…`
+}
+
+function buildProductMeta(product, slug, loading) {
+  if (loading || (product?.slug && slug && product.slug !== slug)) {
+    return {
+      title: 'Fragrance',
+      canonical: false,
+      noIndex: false,
+    }
+  }
+
+  if (!product) {
+    return {
+      title: 'Fragrance Not Found',
+      description: 'The requested fragrance could not be found on Raheman Perfumes.',
+      canonical: false,
+      noIndex: true,
+    }
+  }
+
+  const hasConcInName =
+    product.concentration &&
+    product.name?.toLowerCase().includes(String(product.concentration).toLowerCase())
+  const title =
+    product.concentration && !hasConcInName
+      ? `${product.name} — ${product.concentration}`
+      : product.name
+
+  const notes = [
+    ...(product.notes?.top ?? []),
+    ...(product.notes?.heart ?? []),
+    ...(product.notes?.base ?? []),
+  ]
+    .map((n) => String(n ?? '').trim())
+    .filter(Boolean)
+  const uniqueNotes = [...new Set(notes)].slice(0, 4)
+
+  const parts = []
+  const descriptor =
+    product.concentration && !hasConcInName
+      ? `${product.name} ${product.concentration}`
+      : product.name
+  if (product.family) {
+    parts.push(`${descriptor} (${product.family}) —`)
+  } else if (
+    product.brand &&
+    !product.name?.toLowerCase().includes(String(product.brand).toLowerCase())
+  ) {
+    parts.push(`${descriptor} by ${product.brand} —`)
+  } else {
+    parts.push(`${descriptor} —`)
+  }
+
+  if (uniqueNotes.length > 0) {
+    parts.push(`Notes: ${uniqueNotes.join(', ')}.`)
+  } else if (product.tagline) {
+    parts.push(`${String(product.tagline).replace(/\.$/, '')}.`)
+  } else if (product.description) {
+    parts.push(product.description)
+  }
+
+  if (typeof product.price === 'number' && product.price > 0) {
+    parts.push(`₹${product.price.toLocaleString('en-IN')} at Raheman Perfumes.`)
+  } else {
+    parts.push('Shop at Raheman Perfumes.')
+  }
+
+  return {
+    title,
+    description: trimDescription(parts.join(' ')),
+    canonical: `/product/${product.slug ?? slug}`,
+    image: productImage(product).src,
+    type: 'product',
+    noIndex: false,
+  }
+}
+
 export function ProductDetailPage() {
   const { slug } = useParams()
   const [searchParams] = useSearchParams()
@@ -117,9 +200,7 @@ export function ProductDetailPage() {
     return state.items.some((item) => String(item.productId ?? item.id ?? '') === id)
   })
 
-  useDocumentTitle(product ? product.name : 'Fragrance', {
-    canonical: !loading && product ? `/product/${product.slug ?? slug}` : false,
-  })
+  usePageMeta(buildProductMeta(product, slug, loading))
 
   useEffect(() => {
     let cancelled = false

@@ -16,7 +16,7 @@ import {
 } from '@/components/home/Showcase'
 import { HOME_FAQ, HOUSE_BLURB } from '@/data/content'
 import { useCatalogueStore } from '@/store/catalogueStore'
-import { useDocumentTitle } from '@/hooks/useDocumentTitle'
+import { usePageMeta } from '@/hooks/usePageMeta'
 
 /**
  * Storefront home.
@@ -26,9 +26,14 @@ import { useDocumentTitle } from '@/hooks/useDocumentTitle'
  * and trust proof.
  */
 export function HomePage() {
-  useDocumentTitle('Raheman Perfumes — Original Perfumes, Attars & Combos', {
+  usePageMeta({
+    title: 'Raheman Perfumes — Original Perfumes, Premium Attars & Combos',
     suffix: false,
+    description:
+      'Discover original perfumes, premium attars and curated perfume gift combos at Raheman Perfumes. Explore signature fragrances and lasting perfume collections.',
     canonical: '/',
+    image: '/hero-white.jpg',
+    type: 'website',
   })
   const refreshShowcase = useCatalogueStore((state) => state.refreshShowcase)
 

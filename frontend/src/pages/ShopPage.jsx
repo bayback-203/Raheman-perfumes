@@ -3,7 +3,7 @@ import { useParams, useSearchParams } from 'react-router-dom'
 import { CatalogueView } from '@/components/product/CatalogueView'
 import { ShopBanner } from '@/components/product/ShopBanner'
 import { useCatalogue } from '@/hooks/useCatalogue'
-import { useDocumentTitle } from '@/hooks/useDocumentTitle'
+import { usePageMeta } from '@/hooks/usePageMeta'
 import {
   useCatalogueProducts,
   useCategories,
@@ -17,82 +17,226 @@ import { SHOP_NOTES } from '@/data/content'
 
 /** Collection slug -> how to narrow the catalogue. */
 const COLLECTION_RULES = {
-  men: { filters: { gender: ['Men'] }, title: "Men's Perfumes" },
-  women: { filters: { gender: ['Women'] }, title: "Women's Perfumes" },
-  unisex: { filters: { gender: ['Unisex'] }, title: 'Unisex Signatures' },
-  original: { filters: { tier: ['Original'] }, title: 'Original Perfumes' },
-  originals: { filters: { tier: ['Original'] }, title: 'Original Perfumes' },
-  inspired: { filters: { tier: ['Inspired', 'Mixed'] }, title: 'Inspired Perfumes' },
-  mixing: { filters: { tier: ['Mixed'] }, title: 'Mixing Perfumes' },
-  mixed: { filters: { tier: ['Mixed'] }, title: 'Mixing Perfumes' },
-  attar: { filters: { tier: ['Attar'] }, title: 'Pure Attars & Oils' },
-  attars: { filters: { tier: ['Attar'] }, title: 'Pure Attars & Oils' },
+  men: {
+    filters: { gender: ['Men'] },
+    title: "Men's Perfumes",
+    description:
+      'Discover bold woody, fresh and spicy perfumes for men at Raheman Perfumes — curated for office wear, evenings and lasting everyday projection.',
+    image: '/gender-men.jpg',
+  },
+  women: {
+    filters: { gender: ['Women'] },
+    title: "Women's Perfumes",
+    description:
+      'Explore elegant floral, warm amber and gourmand perfumes for women at Raheman Perfumes, crafted for timeless grace and lasting sillage.',
+    image: '/gender-women.jpg',
+  },
+  unisex: {
+    filters: { gender: ['Unisex'] },
+    title: 'Unisex Signatures',
+    description:
+      'Shop versatile unisex perfumes blending oud, amber, bergamot and soft musk at Raheman Perfumes, balanced for everyday and evening wear.',
+    image: '/gender-unisex.jpg',
+  },
+  original: {
+    filters: { tier: ['Original'] },
+    title: 'Original Perfumes',
+    description:
+      'Shop 100% authentic original branded perfumes at Raheman Perfumes, sourced from official distributors with sealed packaging.',
+    image: '/pillar-originals.jpg',
+  },
+  originals: {
+    filters: { tier: ['Original'] },
+    title: 'Original Perfumes',
+    description:
+      'Shop 100% authentic original branded perfumes at Raheman Perfumes, sourced from official distributors with sealed packaging.',
+    image: '/pillar-originals.jpg',
+  },
+  inspired: {
+    filters: { tier: ['Inspired', 'Mixed'] },
+    title: 'Inspired Perfumes',
+    description:
+      'Explore long-lasting inspired perfumes and high-concentration fragrance blends crafted at Raheman Perfumes for rich projection and lasting wear.',
+    image: '/pillar-inspired.jpg',
+  },
+  mixing: {
+    filters: { tier: ['Mixed'] },
+    title: 'Mixing Perfumes',
+    description:
+      'Explore custom mixing perfumes and layered scent accords blended in-house at Raheman Perfumes for distinctive depth and trail.',
+    image: '/pillar-inspired.jpg',
+  },
+  mixed: {
+    filters: { tier: ['Mixed'] },
+    title: 'Mixing Perfumes',
+    description:
+      'Explore custom mixing perfumes and layered scent accords blended in-house at Raheman Perfumes for distinctive depth and trail.',
+    image: '/pillar-inspired.jpg',
+  },
+  attar: {
+    filters: { tier: ['Attar'] },
+    title: 'Pure Attars & Oils',
+    description:
+      'Shop traditional alcohol-free pure attars and concentrated perfume oils including oud, rose and sandalwood blends crafted for skin.',
+    image: '/pillar-attars.jpg',
+  },
+  attars: {
+    filters: { tier: ['Attar'] },
+    title: 'Pure Attars & Oils',
+    description:
+      'Shop traditional alcohol-free pure attars and concentrated perfume oils including oud, rose and sandalwood blends crafted for skin.',
+    image: '/pillar-attars.jpg',
+  },
   celebrities: {
     filters: {},
     title: 'Celebrities Perfumes',
+    description:
+      'Discover signature celebrity fragrances and red-carpet style perfumes curated at Raheman Perfumes for bold, memorable presence.',
+    image: '/pillar-originals.jpg',
     lockTier: true,
   },
   celebrity: {
     filters: {},
     title: 'Celebrities Perfumes',
+    description:
+      'Discover signature celebrity fragrances and red-carpet style perfumes curated at Raheman Perfumes for bold, memorable presence.',
+    image: '/pillar-originals.jpg',
     lockTier: true,
   },
   'celebrity-perfumes': {
     filters: {},
     title: 'Celebrities Perfumes',
+    description:
+      'Discover signature celebrity fragrances and red-carpet style perfumes curated at Raheman Perfumes for bold, memorable presence.',
+    image: '/pillar-originals.jpg',
     lockTier: true,
   },
   'car-perfumes': {
     filters: {},
     title: 'Car Perfumes',
+    description:
+      'Keep every drive fresh with long-lasting luxury car perfumes and hanging fragrance diffusers curated at Raheman Perfumes.',
+    image: '/pillar-originals.jpg',
     lockTier: true,
   },
   'car-perfume': {
     filters: {},
     title: 'Car Perfumes',
+    description:
+      'Keep every drive fresh with long-lasting luxury car perfumes and hanging fragrance diffusers curated at Raheman Perfumes.',
+    image: '/pillar-originals.jpg',
     lockTier: true,
   },
   car: {
     filters: {},
     title: 'Car Perfumes',
+    description:
+      'Keep every drive fresh with long-lasting luxury car perfumes and hanging fragrance diffusers curated at Raheman Perfumes.',
+    image: '/pillar-originals.jpg',
     lockTier: true,
   },
-  combo: { filters: { tier: ['Combo'] }, title: 'Combos & Gift Sets' },
-  combos: { filters: { tier: ['Combo'] }, title: 'Combos & Gift Sets' },
-  bakhoor: { filters: { tier: ['Bakhoor'] }, title: 'Bakhoor' },
-  'best-sellers': { filters: { bestseller: true }, title: 'Bestsellers' },
-  bestsellers: { filters: { bestseller: true }, title: 'Bestsellers' },
-  bestseller: { filters: { bestseller: true }, title: 'Bestsellers' },
-  'new-arrivals': { filters: { isNew: true }, title: 'New Arrivals' },
-  new: { filters: { isNew: true }, title: 'New Arrivals' },
+  combo: {
+    filters: { tier: ['Combo'] },
+    title: 'Combos & Gift Sets',
+    description:
+      'Save on curated perfume combos and fragrance gift sets at Raheman Perfumes — ideal for gifting, layering and daily scent rotation.',
+    image: '/pillar-combos.jpg',
+  },
+  combos: {
+    filters: { tier: ['Combo'] },
+    title: 'Combos & Gift Sets',
+    description:
+      'Save on curated perfume combos and fragrance gift sets at Raheman Perfumes — ideal for gifting, layering and daily scent rotation.',
+    image: '/pillar-combos.jpg',
+  },
+  bakhoor: {
+    filters: { tier: ['Bakhoor'] },
+    title: 'Bakhoor',
+    description:
+      'Shop aromatic oud and resin bakhoor at Raheman Perfumes for rich traditional home fragrancing, celebrations and calm evenings.',
+    image: '/pillar-bakhoor.jpg',
+  },
+  'best-sellers': {
+    filters: { bestseller: true },
+    title: 'Bestsellers',
+    description:
+      'Explore customer-favourite bestselling perfumes, pure attars and signature blends loved for lasting projection and versatility.',
+    image: '/offer-white.jpg',
+  },
+  bestsellers: {
+    filters: { bestseller: true },
+    title: 'Bestsellers',
+    description:
+      'Explore customer-favourite bestselling perfumes, pure attars and signature blends loved for lasting projection and versatility.',
+    image: '/offer-white.jpg',
+  },
+  bestseller: {
+    filters: { bestseller: true },
+    title: 'Bestsellers',
+    description:
+      'Explore customer-favourite bestselling perfumes, pure attars and signature blends loved for lasting projection and versatility.',
+    image: '/offer-white.jpg',
+  },
+  'new-arrivals': {
+    filters: { isNew: true },
+    title: 'New Arrivals',
+    description:
+      'Discover the latest perfume arrivals, newly curated designer fragrances and fresh inspired blends at Raheman Perfumes.',
+    image: '/pillar-inspired.jpg',
+  },
+  new: {
+    filters: { isNew: true },
+    title: 'New Arrivals',
+    description:
+      'Discover the latest perfume arrivals, newly curated designer fragrances and fresh inspired blends at Raheman Perfumes.',
+    image: '/pillar-inspired.jpg',
+  },
   everyday: {
     filters: {},
     title: 'Everyday Perfumes',
+    description:
+      'Fresh, clean and easy-to-wear everyday perfumes curated at Raheman Perfumes for daily comfort from morning to evening.',
+    image: '/occasion-everyday.jpg',
     occasionKeywords: ['everyday', 'daily', 'fresh', 'citrus', 'floral', 'musk', 'clean', 'bergamot', 'aqua', 'vetiver'],
   },
   office: {
     filters: {},
     title: 'Office Perfumes',
+    description:
+      'Refined woody, citrus and aromatic office perfumes with balanced projection tailored for workdays, meetings and formal settings.',
+    image: '/occasion-office.jpg',
     occasionKeywords: ['office', 'work', 'woody', 'vetiver', 'citrus', 'fresh', 'cedar', 'musk', 'aromatic', 'bergamot'],
   },
   party: {
     filters: {},
     title: 'Party Perfumes',
+    description:
+      'Bold oud, spicy amber and gourmand party perfumes made to stand out through evening celebrations and late nights.',
+    image: '/occasion-party.jpg',
     occasionKeywords: ['party', 'night', 'club', 'oriental', 'oud', 'spicy', 'amber', 'gourmand', 'sweet', 'vanilla', 'leather', 'tobacco'],
   },
   sports: {
     filters: {},
     title: 'Sports Perfumes',
+    description:
+      'Crisp aquatic, citrus and energizing sports perfumes built to keep you feeling fresh after workouts and active outdoor days.',
+    image: '/occasion-sports.jpg',
     occasionKeywords: ['sport', 'sports', 'gym', 'fresh', 'citrus', 'aqua', 'aquatic', 'marine', 'ice', 'mint', 'lemon', 'bergamot'],
   },
   'date-night': {
     filters: {},
     title: 'Date Night Perfumes',
+    description:
+      'Warm amber, rose, vanilla and sensual oud date-night perfumes crafted for close encounters and memorable evenings.',
+    image: '/occasion-date-night.jpg',
     occasionKeywords: ['date', 'romantic', 'evening', 'oriental', 'oud', 'rose', 'vanilla', 'amber', 'gourmand', 'musk', 'floral', 'jasmine', 'saffron'],
   },
   college: {
     filters: {},
     title: 'College Perfumes',
+    description:
+      'Vibrant, youthful and fresh college perfumes with effortless appeal for campus mornings, hangouts and casual days.',
+    image: '/occasion-college.jpg',
     occasionKeywords: ['college', 'casual', 'youth', 'fresh', 'citrus', 'fruity', 'sweet', 'gourmand', 'floral', 'ice', 'aqua'],
   },
 }
@@ -175,6 +319,7 @@ export function ShopPage() {
   // Collection copy comes from the live taxonomy, so an admin-created category
   // gets its proper title and blurb without a code change.
   const categories = useCategories()
+  const catalogueLoading = useCatalogueLoading()
   const category = collection ? categories.find((entry) => entry.slug === collection) : null
 
   const brandParam = searchParams.get('brand')
@@ -193,8 +338,25 @@ export function ShopPage() {
   const title = activeNote
     ? `${activeNote.label} Perfumes`
     : (rule?.title ?? (category ? category.label : 'All Fragrances'))
-  useDocumentTitle(title, {
-    canonical: !collection ? '/shop' : title !== 'All Fragrances' ? `/shop/${collection}` : false,
+  const isValidCollection = !collection || Boolean(activeNote || rule || category)
+  const categoryBlurb = category?.blurb?.trim() || undefined
+  const metaDescription = activeNote
+    ? `Explore ${activeNote.label.toLowerCase()} perfumes and fragrance blends at Raheman Perfumes — ${activeNote.mood} Shop curated scents matched to ${activeNote.label.toLowerCase()} notes.`
+    : !collection
+      ? 'Browse all fragrances at Raheman Perfumes — original branded perfumes, inspired blends, pure attars, bakhoor and perfume gift combos.'
+      : (rule?.description ??
+        categoryBlurb ??
+        (category
+          ? `Explore ${category.label} at Raheman Perfumes — curated fragrances crafted for lasting wear.`
+          : undefined))
+  const metaImage = activeNote?.image ?? rule?.image ?? category?.image ?? '/hero-white.jpg'
+
+  usePageMeta({
+    title: !collection ? 'Shop All Fragrances' : title,
+    description: metaDescription,
+    canonical: !collection || activeNote ? '/shop' : isValidCollection ? `/shop/${collection}` : false,
+    image: metaImage,
+    noIndex: !catalogueLoading && Boolean(collection) && !isValidCollection,
   })
 
   // Deep-link params stay in the URL so filter links remain shareable; the
@@ -286,7 +448,13 @@ export function OriginalPerfumesPage() {
     pageSize: 24,
   })
 
-  useDocumentTitle('Original Branded Perfumes', { canonical: '/shop/originals' })
+  usePageMeta({
+    title: 'Original Branded Perfumes',
+    description:
+      'Shop 100% authentic original branded perfumes at Raheman Perfumes. Sourced from official distributors with sealed packaging and verified authenticity.',
+    canonical: '/shop/originals',
+    image: '/pillar-originals.jpg',
+  })
 
   return (
     <>
@@ -315,7 +483,13 @@ export function InspiredMixingPage() {
 
   const catalogue = useCatalogue({ baseProducts: inspired, pageSize: 24 })
 
-  useDocumentTitle('Inspired & Mixing Perfumes', { canonical: '/shop/inspired' })
+  usePageMeta({
+    title: 'Inspired & Mixing Perfumes',
+    description:
+      'Explore long-lasting inspired perfumes and custom mixing blends crafted with concentrated perfume oils for rich projection and all-day wear.',
+    canonical: '/shop/inspired',
+    image: '/pillar-inspired.jpg',
+  })
 
   return (
     <>

@@ -12,7 +12,7 @@ import { Accordion } from '@/components/ui/Accordion'
 import { Tabs } from '@/components/ui/Tabs'
 import { ProductCard } from '@/components/product/ProductCard'
 import { useShopActions } from '@/components/home/Showcase'
-import { useDocumentTitle } from '@/hooks/useDocumentTitle'
+import { usePageMeta } from '@/hooks/usePageMeta'
 import { productService } from '@/services/productService'
 import {
   OFFER_HERO,
@@ -101,7 +101,13 @@ function OfferProductCard({ product }) {
 }
 
 export function OffersPage() {
-  useDocumentTitle('Offers & Special Deals', { canonical: '/offers' })
+  usePageMeta({
+    title: 'Offers & Special Deals',
+    description:
+      'Unlock active perfume coupon codes, festive deals and special discounts on original fragrances, inspired blends and gift combos at Raheman Perfumes.',
+    canonical: '/offers',
+    image: '/offer-white.jpg',
+  })
 
   const [tab, setTab] = useState('all')
   const subtotal = useCartStore((state) => state.subtotal())

@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Form'
 import { Icon, GoogleMark } from '@/components/ui/Icon'
 import { NAV_TRANSITION } from '@/components/ui/AppLink'
-import { useDocumentTitle } from '@/hooks/useDocumentTitle'
+import { usePageMeta } from '@/hooks/usePageMeta'
 import { useAuthStore } from '@/store/authStore'
 import { useWishlistStore } from '@/store/wishlistStore'
 import { useUiStore } from '@/store/uiStore'
@@ -70,15 +70,19 @@ export function SignInPage() {
   const requested = params.get('next')
   const next = requested?.startsWith('/') && !requested.startsWith('//') ? requested : '/account'
 
-  useDocumentTitle(
-    currentMode === 'register'
-      ? 'Create Account'
-      : currentMode === 'forgot'
-      ? 'Forgot Password'
-      : currentMode === 'verify'
-      ? 'Verify Email'
-      : 'Sign In',
-  )
+  usePageMeta({
+    title:
+      currentMode === 'register'
+        ? 'Create Account'
+        : currentMode === 'forgot'
+        ? 'Forgot Password'
+        : currentMode === 'verify'
+        ? 'Verify Email'
+        : 'Sign In',
+    description: 'Sign in or manage your Raheman Perfumes customer account.',
+    canonical: false,
+    noIndex: true,
+  })
 
   // Handle OAuth query errors
   const errorCode = params.get('error')

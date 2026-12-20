@@ -12,7 +12,7 @@ import { Input, Checkbox } from '@/components/ui/Form'
 import { TierBadge } from '@/components/ui/Badge'
 import { FlaconStage } from '@/components/product/FlaconArt'
 import { productImage } from '@/data/productImages'
-import { useDocumentTitle } from '@/hooks/useDocumentTitle'
+import { usePageMeta } from '@/hooks/usePageMeta'
 import { couponService, productService } from '@/services/productService'
 import { formatCouponTitle } from '@/data/offers'
 import { useCatalogueProducts, useCatalogueStore } from '@/store/catalogueStore'
@@ -457,7 +457,12 @@ function CartCrossSell({ excludeIds }) {
 }
 
 export function CartPage() {
-  useDocumentTitle('Shopping Bag')
+  usePageMeta({
+    title: 'Shopping Bag',
+    description: 'Review your selected perfumes and apply coupon codes in your Raheman Perfumes shopping bag.',
+    canonical: false,
+    noIndex: true,
+  })
 
   const items = useCartStore((state) => state.items)
   const increment = useCartStore((state) => state.increment)

@@ -4,12 +4,17 @@ import { Breadcrumbs } from '@/components/ui/SectionHeading'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Form'
 import { Icon } from '@/components/ui/Icon'
-import { useDocumentTitle } from '@/hooks/useDocumentTitle'
+import { usePageMeta } from '@/hooks/usePageMeta'
 import { useUiStore } from '@/store/uiStore'
 import { authService } from '@/services/authService'
 
 export function ResetPasswordPage() {
-  useDocumentTitle('Reset Password')
+  usePageMeta({
+    title: 'Reset Password',
+    description: 'Reset your Raheman Perfumes account password.',
+    canonical: false,
+    noIndex: true,
+  })
   const navigate = useNavigate()
   const [params] = useSearchParams()
   const toast = useUiStore((state) => state.pushToast)

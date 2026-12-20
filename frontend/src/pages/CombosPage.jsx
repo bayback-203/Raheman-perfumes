@@ -1,7 +1,7 @@
 import { ShopBanner } from '@/components/product/ShopBanner'
 import { CatalogueView } from '@/components/product/CatalogueView'
 import { useCatalogue } from '@/hooks/useCatalogue'
-import { useDocumentTitle } from '@/hooks/useDocumentTitle'
+import { usePageMeta } from '@/hooks/usePageMeta'
 import { useCombos, useCatalogueLoading } from '@/store/catalogueStore'
 
 /**
@@ -17,7 +17,13 @@ export function CombosPage() {
     pageSize: 24,
   })
 
-  useDocumentTitle('Perfume Combos & Gift Sets | Raheman Perfumes', { canonical: '/combos' })
+  usePageMeta({
+    title: 'Perfume Combos & Gift Sets',
+    description:
+      'Shop curated perfume combos and fragrance gift sets at Raheman Perfumes. Pair complementary scents, save on bundles and gift luxury fragrances.',
+    canonical: '/combos',
+    image: '/pillar-combos.jpg',
+  })
 
   return (
     <>

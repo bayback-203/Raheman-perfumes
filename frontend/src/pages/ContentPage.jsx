@@ -8,7 +8,7 @@ import { Accordion } from '@/components/ui/Accordion'
 import { Modal } from '@/components/ui/Modal'
 import { Input, Textarea, Select } from '@/components/ui/Form'
 import { toast } from '@/store/uiStore'
-import { useDocumentTitle } from '@/hooks/useDocumentTitle'
+import { usePageMeta } from '@/hooks/usePageMeta'
 import { api, API_ORIGIN } from '@/lib/api'
 import { NotFoundPage } from './NotFoundPage'
 
@@ -26,6 +26,9 @@ const PAGES = {
     title: 'Shipping Policy',
     subtitle:
       'Every bottle ships in a protective box with a tamper-proof seal. Here is how, when and where we deliver.',
+    seoDescription:
+      'Read Raheman Perfumes shipping timelines, surface and express air delivery options across India, and protective packaging details.',
+    seoImage: '/promise-delivery.jpg',
     updated: '2026-08-01',
     sections: [
       {
@@ -84,6 +87,9 @@ const PAGES = {
     title: 'Return, Refund & Cancellation Policy',
     subtitle:
       'At Raheman Perfumes, we are dedicated to crafting an exceptional luxury fragrance experience. Please review our policies regarding product hygiene, transit damage claims, exchange replacements, and order cancellations.',
+    seoDescription:
+      'Review Raheman Perfumes return, exchange replacement, unboxing video claim, COD inspection and order cancellation policy.',
+    seoImage: '/promise-authentic.jpg',
     updated: '2026-11-24',
     sections: [
       {
@@ -205,6 +211,9 @@ const PAGES = {
     eyebrow: 'Contact Us',
     title: 'Fragrance FAQs',
     subtitle: 'Oil strength, lasting power, storage and common questions our team answers.',
+    seoDescription:
+      'Answers to common questions about Raheman Perfumes — original vs inspired blends, attars, oil concentration, longevity and perfume care.',
+    seoImage: '/hero-white.jpg',
     updated: '2026-08-01',
     sections: [
       {
@@ -241,6 +250,9 @@ const PAGES = {
     eyebrow: 'Contact Us',
     title: 'Bottle Size Guide',
     subtitle: 'How long each volume actually lasts, so you can buy the right one the first time.',
+    seoDescription:
+      'Compare perfume bottle sizes from 12ml attars to 30ml, 50ml and 100ml flacons — approximate spray counts and how long each volume lasts.',
+    seoImage: '/cat-unisex.jpg',
     updated: '2026-08-01',
     sections: [
       {
@@ -285,6 +297,9 @@ const PAGES = {
     eyebrow: 'Contact Us',
     title: 'Contact Us',
     subtitle: 'Our team reads every message directly. Expect a reply within one working day.',
+    seoDescription:
+      'Contact Raheman Perfumes via WhatsApp (+91 75044 68885), email (rahemanperfumes@gmail.com) or message form for orders, gifting and fragrance help.',
+    seoImage: '/care-concierge.jpg',
     updated: '2026-08-01',
     sections: [
       { kind: 'contact' },
@@ -312,6 +327,9 @@ const PAGES = {
     title: 'About Raheman Perfumes',
     subtitle:
       'One shop offering genuine branded perfumes, long-lasting inspired blends, and traditional pure attars.',
+    seoDescription:
+      'Learn about Raheman Perfumes — authentic branded fragrances, handcrafted inspired blends, and pure Kannauj attars tested for quality.',
+    seoImage: '/promise-authentic.jpg',
     updated: '2026-08-01',
     sections: [
       {
@@ -354,6 +372,9 @@ const PAGES = {
     eyebrow: 'Our Team',
     title: 'Our Perfume Makers',
     subtitle: 'Meet the people who make, test and check every blend at Raheman Perfumes.',
+    seoDescription:
+      'Meet the makers and oil specialists behind Raheman Perfumes crafting oud blends, floral attars and long-lasting signature fragrances.',
+    seoImage: '/studio.png',
     updated: '2026-08-01',
     sections: [
       {
@@ -396,6 +417,9 @@ const PAGES = {
     eyebrow: 'Guides',
     title: 'Perfume Guides & Tips',
     subtitle: 'Simple notes from our team about perfume oils, storage and choosing the right scent.',
+    seoDescription:
+      'Read practical perfume guides from Raheman Perfumes on cold resting oils, choosing fragrance notes, storing bottles and spotting pure sandalwood.',
+    seoImage: '/compose.png',
     updated: '2026-08-01',
     sections: [
       {
@@ -494,6 +518,9 @@ const PAGES = {
     eyebrow: 'Legal',
     title: 'Privacy Policy',
     subtitle: 'What we collect, why we collect it, and how to have it removed.',
+    seoDescription:
+      'Privacy Policy for Raheman Perfumes explaining order and account data collection, payment security, cookies and data deletion rights.',
+    seoImage: '/hero-white.jpg',
     updated: '2026-08-01',
     sections: [
       {
@@ -545,6 +572,9 @@ const PAGES = {
     eyebrow: 'Legal',
     title: 'Terms of Service',
     subtitle: 'Simple terms for shopping at Raheman Perfumes.',
+    seoDescription:
+      'Terms of Service governing orders, cancellations, pricing, liability and website use on Raheman Perfumes.',
+    seoImage: '/hero-white.jpg',
     updated: '2026-08-01',
     sections: [
       {
@@ -1116,7 +1146,15 @@ export function ContentPage() {
   const { slug } = useParams()
   const page = PAGES[slug]
 
-  useDocumentTitle(page?.title ?? 'Not Found', { canonical: page ? `/pages/${slug}` : false })
+  usePageMeta({
+    title: page ? page.title : 'Page Not Found',
+    description: page
+      ? (page.seoDescription ?? page.subtitle)
+      : 'The requested page could not be found on Raheman Perfumes.',
+    canonical: page ? `/pages/${slug}` : false,
+    image: page?.seoImage,
+    noIndex: !page,
+  })
 
   if (!page) return <NotFoundPage />
 

@@ -12,7 +12,7 @@ import { Input } from '@/components/ui/Form'
 import { EmptyState } from '@/components/ui/Feedback'
 import { FlaconStage } from '@/components/product/FlaconArt'
 import { productImage } from '@/data/productImages'
-import { useDocumentTitle } from '@/hooks/useDocumentTitle'
+import { usePageMeta } from '@/hooks/usePageMeta'
 import { ORDER_STATUS, formatOrderStatus } from '@/data/account'
 import { TaxInvoice, TaxInvoiceModal } from '@/components/order/TaxInvoice'
 
@@ -48,7 +48,12 @@ function getCourierTrackingUrl(courier = '', awb = '') {
 }
 
 export function OrderTrackingPage() {
-  useDocumentTitle('Order Details & Tracking')
+  usePageMeta({
+    title: 'Order Details & Tracking',
+    description: 'Check live order status and courier tracking details at Raheman Perfumes.',
+    canonical: false,
+    noIndex: true,
+  })
 
   const [searchParams] = useSearchParams()
   const navigate = useNavigate()

@@ -3,7 +3,7 @@ import { Link, useSearchParams } from '@/components/ui/AppLink'
 import { CatalogueView, CatalogueSkeleton } from '@/components/product/CatalogueView'
 import { EmptyState } from '@/components/ui/Feedback'
 import { useCatalogue } from '@/hooks/useCatalogue'
-import { useDocumentTitle } from '@/hooks/useDocumentTitle'
+import { usePageMeta } from '@/hooks/usePageMeta'
 import { searchCatalogue } from '@/services/productService'
 import { useCatalogueProducts } from '@/store/catalogueStore'
 
@@ -21,7 +21,12 @@ export function SearchResultsPage() {
   const query = (searchParams.get('q') ?? '').trim()
   const products = useCatalogueProducts()
 
-  useDocumentTitle(query ? `Search: ${query}` : 'Search')
+  usePageMeta({
+    title: query ? `Search: ${query}` : 'Search',
+    description: 'Search perfumes, attars, fragrance notes and collections on Raheman Perfumes.',
+    canonical: false,
+    noIndex: true,
+  })
 
   const matches = useMemo(() => (query ? searchCatalogue(query, { products }) : []), [query, products])
 
