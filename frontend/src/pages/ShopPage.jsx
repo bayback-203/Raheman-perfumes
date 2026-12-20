@@ -193,7 +193,9 @@ export function ShopPage() {
   const title = activeNote
     ? `${activeNote.label} Perfumes`
     : (rule?.title ?? (category ? category.label : 'All Fragrances'))
-  useDocumentTitle(title)
+  useDocumentTitle(title, {
+    canonical: !collection ? '/shop' : title !== 'All Fragrances' ? `/shop/${collection}` : false,
+  })
 
   // Deep-link params stay in the URL so filter links remain shareable; the
   // `key` below remounts the catalogue with fresh filters whenever they change.
@@ -284,7 +286,7 @@ export function OriginalPerfumesPage() {
     pageSize: 24,
   })
 
-  useDocumentTitle('Original Branded Perfumes')
+  useDocumentTitle('Original Branded Perfumes', { canonical: '/shop/originals' })
 
   return (
     <>
@@ -313,7 +315,7 @@ export function InspiredMixingPage() {
 
   const catalogue = useCatalogue({ baseProducts: inspired, pageSize: 24 })
 
-  useDocumentTitle('Inspired & Mixing Perfumes')
+  useDocumentTitle('Inspired & Mixing Perfumes', { canonical: '/shop/inspired' })
 
   return (
     <>

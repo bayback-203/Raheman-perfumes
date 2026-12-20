@@ -167,7 +167,7 @@ function LoyaltyBanner() {
             <Icon name="award" className="h-5 w-5" />
           </span>
           <p className="text-body-xs text-brand-charcoal">
-            <Link to="/auth/signin" className="font-semibold text-brand-goldDark underline underline-offset-2">Sign in</Link> to view and earn loyalty points on your order.
+            <Link to="/sign-in" className="font-semibold text-brand-goldDark underline underline-offset-2">Sign in</Link> to view and earn loyalty points on your order.
           </p>
         </div>
       </div>

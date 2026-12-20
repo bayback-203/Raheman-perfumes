@@ -117,7 +117,9 @@ export function ProductDetailPage() {
     return state.items.some((item) => String(item.productId ?? item.id ?? '') === id)
   })
 
-  useDocumentTitle(product ? product.name : 'Fragrance')
+  useDocumentTitle(product ? product.name : 'Fragrance', {
+    canonical: !loading && product ? `/product/${product.slug ?? slug}` : false,
+  })
 
   useEffect(() => {
     let cancelled = false
@@ -804,7 +806,7 @@ export function ProductDetailPage() {
                         Sign in to write a verified review after your order is delivered.
                       </p>
                     </div>
-                    <Button variant="outline" size="sm" to="/signin">
+                    <Button variant="outline" size="sm" to="/sign-in">
                       Sign In to Review
                     </Button>
                   </div>

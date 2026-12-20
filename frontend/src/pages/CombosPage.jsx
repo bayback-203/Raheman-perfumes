@@ -17,7 +17,7 @@ export function CombosPage() {
     pageSize: 24,
   })
 
-  useDocumentTitle('Perfume Combos & Gift Sets | Raheman Perfumes')
+  useDocumentTitle('Perfume Combos & Gift Sets | Raheman Perfumes', { canonical: '/combos' })
 
   return (
     <>

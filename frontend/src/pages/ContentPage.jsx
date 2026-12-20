@@ -1116,7 +1116,7 @@ export function ContentPage() {
   const { slug } = useParams()
   const page = PAGES[slug]
 
-  useDocumentTitle(page?.title ?? 'Not Found')
+  useDocumentTitle(page?.title ?? 'Not Found', { canonical: page ? `/pages/${slug}` : false })
 
   if (!page) return <NotFoundPage />
 

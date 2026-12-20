@@ -26,7 +26,10 @@ import { useDocumentTitle } from '@/hooks/useDocumentTitle'
  * and trust proof.
  */
 export function HomePage() {
-  useDocumentTitle('Raheman Perfumes — Original Perfumes, Attars & Combos')
+  useDocumentTitle('Raheman Perfumes — Original Perfumes, Attars & Combos', {
+    suffix: false,
+    canonical: '/',
+  })
   const refreshShowcase = useCatalogueStore((state) => state.refreshShowcase)
 
   useEffect(() => {

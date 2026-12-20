@@ -101,7 +101,7 @@ function OfferProductCard({ product }) {
 }
 
 export function OffersPage() {
-  useDocumentTitle('Offers & Special Deals')
+  useDocumentTitle('Offers & Special Deals', { canonical: '/offers' })
 
   const [tab, setTab] = useState('all')
   const subtotal = useCartStore((state) => state.subtotal())
