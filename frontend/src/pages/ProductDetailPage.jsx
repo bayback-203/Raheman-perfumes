@@ -20,6 +20,7 @@ import { productGallery, productImage } from '@/data/productImages'
 import { ProductRail } from '@/components/product/ProductCard'
 import { useShopActions } from '@/components/home/Showcase'
 import { usePageMeta } from '@/hooks/usePageMeta'
+import { useJsonLd, buildProductSchema, buildProductBreadcrumbs } from '@/hooks/useJsonLd'
 import { productService, relatedProducts } from '@/services/productService'
 import { useCatalogueStore, useCatalogueProducts, useShowcase } from '@/store/catalogueStore'
 import { OCCASIONS } from '@/data/content'
@@ -200,7 +201,8 @@ export function ProductDetailPage() {
     return state.items.some((item) => String(item.productId ?? item.id ?? '') === id)
   })
 
-  usePageMeta(buildProductMeta(product, slug, loading))
+  const productMeta = useMemo(() => buildProductMeta(product, slug, loading), [product, slug, loading])
+  usePageMeta(productMeta)
 
   useEffect(() => {
     let cancelled = false
@@ -339,6 +341,28 @@ export function ProductDetailPage() {
   )
 
   const gallery = useMemo(() => productGallery(product), [product])
+
+  const productSchema = useMemo(
+    () =>
+      buildProductSchema({
+        product,
+        slug,
+        loading,
+        variant,
+        gallery,
+        reviews,
+        description:
+          (product?.description && String(product.description).replace(/\s+/g, ' ').trim()) ||
+          productMeta.description,
+      }),
+    [product, slug, loading, variant, gallery, reviews, productMeta.description],
+  )
+  const breadcrumbSchema = useMemo(
+    () => buildProductBreadcrumbs(product, slug, loading),
+    [product, slug, loading],
+  )
+  useJsonLd('product', productSchema)
+  useJsonLd('breadcrumb', breadcrumbSchema)
 
   if (loading) {
     return (

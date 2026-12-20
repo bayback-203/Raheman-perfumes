@@ -1,7 +1,9 @@
+import { useMemo } from 'react'
 import { ShopBanner } from '@/components/product/ShopBanner'
 import { CatalogueView } from '@/components/product/CatalogueView'
 import { useCatalogue } from '@/hooks/useCatalogue'
 import { usePageMeta } from '@/hooks/usePageMeta'
+import { useJsonLd, buildBreadcrumbSchema } from '@/hooks/useJsonLd'
 import { useCombos, useCatalogueLoading } from '@/store/catalogueStore'
 
 /**
@@ -24,6 +26,16 @@ export function CombosPage() {
     canonical: '/combos',
     image: '/pillar-combos.jpg',
   })
+  const breadcrumbSchema = useMemo(
+    () =>
+      buildBreadcrumbSchema([
+        { label: 'Home', to: '/' },
+        { label: 'Shop', to: '/shop' },
+        { label: 'Perfume Combos & Gift Sets', to: '/combos' },
+      ]),
+    [],
+  )
+  useJsonLd('breadcrumb', breadcrumbSchema)
 
   return (
     <>

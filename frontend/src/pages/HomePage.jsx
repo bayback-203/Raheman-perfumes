@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useMemo } from 'react'
 import { Icon } from '@/components/ui/Icon'
 import { Button } from '@/components/ui/Button'
 import { SectionHeading } from '@/components/ui/SectionHeading'
@@ -14,9 +14,10 @@ import {
   ShopByNotes,
   WhyShopWithUs,
 } from '@/components/home/Showcase'
-import { HOME_FAQ, HOUSE_BLURB } from '@/data/content'
+import { HOME_FAQ } from '@/data/content'
 import { useCatalogueStore } from '@/store/catalogueStore'
 import { usePageMeta } from '@/hooks/usePageMeta'
+import { useJsonLd, buildOrganizationSchema, buildWebsiteSchema } from '@/hooks/useJsonLd'
 
 /**
  * Storefront home.
@@ -35,31 +36,15 @@ export function HomePage() {
     image: '/hero-white.jpg',
     type: 'website',
   })
+  const organizationSchema = useMemo(() => buildOrganizationSchema(), [])
+  const websiteSchema = useMemo(() => buildWebsiteSchema(), [])
+  useJsonLd('organization', organizationSchema)
+  useJsonLd('website', websiteSchema)
   const refreshShowcase = useCatalogueStore((state) => state.refreshShowcase)
 
   useEffect(() => {
     refreshShowcase()
   }, [refreshShowcase])
-
-  useEffect(() => {
-    const script = document.createElement('script')
-    script.type = 'application/ld+json'
-    script.text = JSON.stringify({
-      '@context': 'https://schema.org',
-      '@type': 'Store',
-      name: 'Raheman Perfumes',
-      description: HOUSE_BLURB,
-      address: {
-        '@type': 'PostalAddress',
-        addressCountry: 'IN',
-      },
-      telephone: '+91-75044-68885',
-    })
-    document.head.appendChild(script)
-    return () => {
-      document.head.removeChild(script)
-    }
-  }, [])
 
   return (
     <>

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Link, useParams } from '@/components/ui/AppLink'
 import cn from '@/lib/cn'
 import { Icon } from '@/components/ui/Icon'
@@ -9,6 +9,7 @@ import { Modal } from '@/components/ui/Modal'
 import { Input, Textarea, Select } from '@/components/ui/Form'
 import { toast } from '@/store/uiStore'
 import { usePageMeta } from '@/hooks/usePageMeta'
+import { useJsonLd, buildBreadcrumbSchema, buildFaqSchema } from '@/hooks/useJsonLd'
 import { api, API_ORIGIN } from '@/lib/api'
 import { NotFoundPage } from './NotFoundPage'
 
@@ -1155,6 +1156,20 @@ export function ContentPage() {
     image: page?.seoImage,
     noIndex: !page,
   })
+
+  const breadcrumbSchema = useMemo(() => {
+    if (!page) return null
+    return buildBreadcrumbSchema([
+      { label: 'Home', to: '/' },
+      { label: page.title, to: `/pages/${slug}` },
+    ])
+  }, [page, slug])
+  const faqSchema = useMemo(() => {
+    if (!page || slug !== 'faqs') return null
+    return buildFaqSchema(page.sections)
+  }, [page, slug])
+  useJsonLd('breadcrumb', breadcrumbSchema)
+  useJsonLd('faq', faqSchema)
 
   if (!page) return <NotFoundPage />
 

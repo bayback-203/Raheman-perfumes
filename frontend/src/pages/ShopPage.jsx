@@ -4,6 +4,7 @@ import { CatalogueView } from '@/components/product/CatalogueView'
 import { ShopBanner } from '@/components/product/ShopBanner'
 import { useCatalogue } from '@/hooks/useCatalogue'
 import { usePageMeta } from '@/hooks/usePageMeta'
+import { useJsonLd, buildBreadcrumbSchema } from '@/hooks/useJsonLd'
 import {
   useCatalogueProducts,
   useCategories,
@@ -359,6 +360,16 @@ export function ShopPage() {
     noIndex: !catalogueLoading && Boolean(collection) && !isValidCollection,
   })
 
+  const breadcrumbSchema = useMemo(() => {
+    if (collection && !activeNote && !isValidCollection) return null
+    const items = [{ label: 'Home', to: '/' }, { label: 'Shop', to: '/shop' }]
+    if (collection && !activeNote) {
+      items.push({ label: title, to: `/shop/${collection}` })
+    }
+    return buildBreadcrumbSchema(items)
+  }, [collection, activeNote, isValidCollection, title])
+  useJsonLd('breadcrumb', breadcrumbSchema)
+
   // Deep-link params stay in the URL so filter links remain shareable; the
   // `key` below remounts the catalogue with fresh filters whenever they change.
   return (
@@ -455,6 +466,16 @@ export function OriginalPerfumesPage() {
     canonical: '/shop/originals',
     image: '/pillar-originals.jpg',
   })
+  const breadcrumbSchema = useMemo(
+    () =>
+      buildBreadcrumbSchema([
+        { label: 'Home', to: '/' },
+        { label: 'Shop', to: '/shop' },
+        { label: 'Original Branded Perfumes', to: '/shop/originals' },
+      ]),
+    [],
+  )
+  useJsonLd('breadcrumb', breadcrumbSchema)
 
   return (
     <>
@@ -490,6 +511,16 @@ export function InspiredMixingPage() {
     canonical: '/shop/inspired',
     image: '/pillar-inspired.jpg',
   })
+  const breadcrumbSchema = useMemo(
+    () =>
+      buildBreadcrumbSchema([
+        { label: 'Home', to: '/' },
+        { label: 'Shop', to: '/shop' },
+        { label: 'Inspired & Mixing Perfumes', to: '/shop/inspired' },
+      ]),
+    [],
+  )
+  useJsonLd('breadcrumb', breadcrumbSchema)
 
   return (
     <>

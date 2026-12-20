@@ -13,6 +13,7 @@ import { Tabs } from '@/components/ui/Tabs'
 import { ProductCard } from '@/components/product/ProductCard'
 import { useShopActions } from '@/components/home/Showcase'
 import { usePageMeta } from '@/hooks/usePageMeta'
+import { useJsonLd, buildBreadcrumbSchema } from '@/hooks/useJsonLd'
 import { productService } from '@/services/productService'
 import {
   OFFER_HERO,
@@ -108,6 +109,15 @@ export function OffersPage() {
     canonical: '/offers',
     image: '/offer-white.jpg',
   })
+  const breadcrumbSchema = useMemo(
+    () =>
+      buildBreadcrumbSchema([
+        { label: 'Home', to: '/' },
+        { label: 'Offers & Special Deals', to: '/offers' },
+      ]),
+    [],
+  )
+  useJsonLd('breadcrumb', breadcrumbSchema)
 
   const [tab, setTab] = useState('all')
   const subtotal = useCartStore((state) => state.subtotal())
