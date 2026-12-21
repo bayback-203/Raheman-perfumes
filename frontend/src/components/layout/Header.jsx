@@ -114,7 +114,7 @@ export function Header() {
         isHeroPage && '-mb-[80px] sm:-mb-[88px] lg:-mb-[104px]',
         isTransparent
           ? 'site-header-transparent border-b border-transparent bg-transparent shadow-none'
-          : 'site-header-scrolled border-b border-brand-border/80 bg-white/95 backdrop-blur-md shadow-card',
+          : 'site-header-scrolled border-b border-brand-border/80 bg-white/[0.97] shadow-card',
       )}
     >
       <div className="shell-wide">

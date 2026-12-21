@@ -25,6 +25,25 @@ export function resolveImageUrl(url) {
   return url
 }
 
+/**
+ * Inject Cloudinary responsive transforms (`f_auto,q_auto,c_limit,w_<width>`) for card
+ * thumbnails so grid views do not download and decode full 1600px–2048px originals.
+ */
+export function optimizeImageUrl(url, width) {
+  const resolved = resolveImageUrl(url)
+  if (!resolved || !width) return resolved
+  const marker = '/image/upload/'
+  const idx = resolved.indexOf(marker)
+  if (idx === -1 || !resolved.includes('res.cloudinary.com/')) return resolved
+  const after = resolved.slice(idx + marker.length)
+  // Skip if URL already carries explicit Cloudinary transformations (segment before v1234/ without version prefix)
+  const firstSeg = after.split('/')[0] || ''
+  if (firstSeg && !/^v\d+$/.test(firstSeg) && !firstSeg.includes('.')) {
+    return resolved
+  }
+  return `${resolved.slice(0, idx + marker.length)}f_auto,q_auto,c_limit,w_${width}/${after}`
+}
+
 /** The available studio shots. */
 export const PRODUCT_IMAGES = {
   placeholder: { src: '/rehman-placeholder-bottle.png', fit: 'contain' },
@@ -42,10 +61,10 @@ export const PLACEHOLDER_PRODUCT_IMAGE = {
 export const PRODUCT_IMAGE_POOL = [PRODUCT_IMAGES.amber, PRODUCT_IMAGES.noir]
 
 /** Accepts a bare path or a full shot, so records can stay terse. */
-export function asShot(value) {
+export function asShot(value, { width } = {}) {
   if (!value) return null
   if (typeof value === 'object' && value.src) {
-    const src = resolveImageUrl(value.src)
+    const src = optimizeImageUrl(value.src, width)
     const isPlaceholder = typeof src === 'string' && src.includes('rehman-placeholder-bottle.png')
     return {
       ...value,
@@ -54,7 +73,7 @@ export function asShot(value) {
     }
   }
   if (typeof value === 'string') {
-    const src = resolveImageUrl(value)
+    const src = optimizeImageUrl(value, width)
     const isPlaceholder = src.includes('rehman-placeholder-bottle.png')
     return {
       src,
@@ -80,12 +99,12 @@ function hashSeed(seed) {
  * is a shot; handing the whole media object to the renderer would give it an
  * object with no `src`.
  */
-function galleryOf(record) {
+function galleryOf(record, { width } = {}) {
   return (record?.images ?? [])
     .map((entry) => {
-      if (typeof entry === 'string') return asShot(entry)
+      if (typeof entry === 'string') return asShot(entry, { width })
       if (!entry?.url) return null
-      const shot = asShot(entry.url)
+      const shot = asShot(entry.url, { width })
       return shot ? { ...shot, alt: typeof entry.alt === 'string' ? entry.alt.trim() : '' } : null
     })
     .filter(Boolean)
@@ -110,16 +129,16 @@ export function imageUrls(record) {
  * If the admin has not added an image to any listed perfume, this returns the
  * official Rehman Perfume bottle placeholder (`/rehman-placeholder-bottle.png`).
  */
-export function productImage(record) {
+export function productImage(record, { width } = {}) {
   if (!record) return PLACEHOLDER_PRODUCT_IMAGE
 
-  const override = asShot(record.image)
+  const override = asShot(record.image, { width })
   if (override) return override
 
   // A photograph uploaded in the admin wins over everything below it — this is
   // the line that decides whether the shop shows the bottle a shopkeeper
   // actually photographed or the official placeholder.
-  const [uploaded] = galleryOf(record)
+  const [uploaded] = galleryOf(record, { width })
   if (uploaded) return uploaded
 
   // If the admin has not added an image to this listed perfume, return the official placeholder!
@@ -130,11 +149,11 @@ export function productImage(record) {
  * The shot a card reveals on hover, or `null` when no second/hover photograph
  * has been set by the admin.
  */
-export function productHoverImage(record) {
-  const gallery = galleryOf(record)
+export function productHoverImage(record, { width } = {}) {
+  const gallery = galleryOf(record, { width })
   if (gallery.length > 1) return gallery[1]
 
-  return asShot(record?.hoverImage) ?? null
+  return asShot(record?.hoverImage, { width }) ?? null
 }
 
 /**

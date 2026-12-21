@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/Button'
 import { SectionHeading } from '@/components/ui/SectionHeading'
 import { FlaconStage } from '@/components/product/FlaconArt'
 import { SCENT_FAMILIES } from '@/data/categories'
+import { optimizeImageUrl } from '@/data/productImages'
 import { useCategories, useBrands } from '@/store/catalogueStore'
 
 /** Shop-by-category tiles — the admin's live taxonomy, nothing bundled. */
@@ -107,8 +108,10 @@ export function BrandStrip() {
               {brand.logo ? (
                 <>
                   <img
-                    src={brand.logo}
+                    src={optimizeImageUrl(brand.logo, 320)}
                     alt={brand.name}
+                    loading="lazy"
+                    decoding="async"
                     className="h-full w-auto max-w-[200px] sm:max-w-[260px] object-contain mix-blend-multiply transition-transform duration-300"
                     onError={(e) => {
                       e.currentTarget.style.display = 'none'

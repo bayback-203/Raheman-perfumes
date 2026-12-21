@@ -86,7 +86,6 @@ export const FOOTER_COLUMNS = [
     title: 'Our Shop',
     links: [
       { label: 'About Raheman Perfumes', to: '/pages/about' },
-      { label: 'Our Perfume Makers', to: '/pages/perfumers' },
       { label: 'Perfume Guides', to: '/pages/journal' },
       { label: 'Privacy Policy', to: '/pages/privacy' },
       { label: 'Terms of Service', to: '/pages/terms' },

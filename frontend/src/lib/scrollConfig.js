@@ -29,12 +29,12 @@ export const GLIDE_CURVE = 'cubic-bezier(0.16, 1, 0.3, 1)'
  * the smoothing locked to the display refresh rate rather than to scroll events.
  */
 export const LENIS_OPTIONS = {
-  /** Seconds for a full settle after the input stops. Long = the "rubber" tail. */
-  duration: 1.45,
+  /** Seconds for a full settle after the input stops. Responsive without sluggish lag. */
+  duration: 0.95,
   easing: glideEasing,
   smoothWheel: true,
-  /** Below 1 makes each wheel notch advance less, so the glide carries further. */
-  wheelMultiplier: 0.9,
+  /** Direct 1:1 wheel response while preserving smooth glide tail. */
+  wheelMultiplier: 1,
   /** Touch is left native-feeling but slightly amplified on release. */
   touchMultiplier: 1.5,
   /** Native momentum on touch devices beats anything we synthesise. */

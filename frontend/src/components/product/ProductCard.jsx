@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { memo, useMemo, useRef, useState } from 'react'
 import { Link } from '@/components/ui/AppLink'
 import cn from '@/lib/cn'
 import { formatPrice, discountPercent } from '@/lib/format'
@@ -19,10 +19,11 @@ import { toast } from '@/store/uiStore'
  * row used by the list view toggle; `"compact"` is the narrow rail card used by
  * carousels and cross-sell strips.
  */
-export function ProductCard({
+export const ProductCard = memo(function ProductCard({
   product,
   variant = 'grid',
   showTier = false,
+  eager = false,
   onAdd,
   onToggleWishlist,
   isWishlisted,
@@ -30,6 +31,7 @@ export function ProductCard({
 }) {
   const lastAddRef = useRef(0)
   const [quickOpen, setQuickOpen] = useState(false)
+  const [hoverReady, setHoverReady] = useState(false)
   const wishlistToggle = useWishlistStore((state) => state.toggle)
 
   // Reactively subscribe to whether this specific product is in the wishlist
@@ -46,8 +48,15 @@ export function ProductCard({
   const percent = comingSoon ? 0 : discountPercent(mrp, price)
   const flag = badges.find((badge) => FLAGS[badge])
   const defaultVolume = volumes?.[0]?.size
-  const image = productImage(product)
-  const hoverImage = productHoverImage(product)
+  const thumbWidth = variant === 'grid' ? 520 : 360
+  const image = useMemo(() => productImage(product, { width: thumbWidth }), [product, thumbWidth])
+  const hoverImage = useMemo(
+    () => (hoverReady ? productHoverImage(product, { width: thumbWidth }) : null),
+    [hoverReady, product, thumbWidth],
+  )
+  const enableHoverLoad = () => {
+    if (!hoverReady) setHoverReady(true)
+  }
 
   // Live store state takes priority, with fallback to explicit prop
   const isItemWishlisted = isWishlistStored || Boolean(isWishlisted && typeof isWishlisted === 'boolean')
@@ -100,7 +109,7 @@ export function ProductCard({
       aria-label={isItemWishlisted ? `Remove ${name} from wishlist` : `Save ${name} to wishlist`}
       aria-pressed={isItemWishlisted}
       className={cn(
-        'product-card-action-btn relative z-30 pointer-events-auto flex h-8 w-8 items-center justify-center rounded-full border shadow-sm backdrop-blur transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-red-400',
+        'product-card-action-btn relative z-30 pointer-events-auto flex h-8 w-8 items-center justify-center rounded-full border shadow-sm transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-red-400',
         isItemWishlisted
           ? 'is-wishlisted border-red-200 bg-white text-red-500 shadow-md hover:bg-red-50'
           : 'border-brand-border bg-white/95 text-brand-muted hover:border-brand-gold hover:bg-white hover:text-brand-goldDark',
@@ -234,8 +243,10 @@ export function ProductCard({
   return (
     <>
       <article
+        onMouseEnter={enableHoverLoad}
+        onFocus={enableHoverLoad}
         className={cn(
-          'product-card group relative flex h-full w-full flex-col rounded-xl border border-[#EFE3CF] bg-gradient-to-b from-white via-[#FFFDF9] to-[#FDF6EB]/90 p-3 shadow-card transition-all duration-300 hover:-translate-y-1.5 hover:border-brand-gold/70 hover:shadow-[0_18px_38px_-12px_rgba(200,155,60,0.26)]',
+          'product-card product-card-grid group relative flex h-full w-full flex-col rounded-xl border border-[#EFE3CF] bg-gradient-to-b from-white via-[#FFFDF9] to-[#FDF6EB]/90 p-3 shadow-card hover:-translate-y-1.5 hover:border-brand-gold/70 hover:shadow-[0_18px_38px_-12px_rgba(200,155,60,0.26)]',
           className,
         )}
       >
@@ -249,6 +260,7 @@ export function ProductCard({
               volume={defaultVolume}
               image={image}
               hoverImage={hoverImage}
+              eager={eager}
               aspect="square"
               frameless
             />
@@ -261,7 +273,7 @@ export function ProductCard({
           )}
 
           {comingSoon ? (
-            <span className="pointer-events-none absolute bottom-2.5 left-2.5 z-20 rounded-full border border-brand-gold/55 bg-[#14110E]/85 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#F5DFB0] shadow-sm backdrop-blur-sm">
+            <span className="pointer-events-none absolute bottom-2.5 left-2.5 z-20 rounded-full border border-brand-gold/55 bg-[#14110E]/90 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#F5DFB0] shadow-sm">
               Coming Soon
             </span>
           ) : (
@@ -277,7 +289,7 @@ export function ProductCard({
           {/* Wishlist toggle (top-right; appears smoothly on hover or stays visible when saved) */}
           <div
             className={cn(
-              'pointer-events-auto absolute right-2.5 top-2.5 z-30 transition-all duration-200',
+              'pointer-events-auto absolute right-2.5 top-2.5 z-30 transition-[transform,opacity] duration-200',
               isItemWishlisted
                 ? 'scale-100 opacity-100'
                 : 'opacity-90 sm:scale-95 sm:opacity-0 sm:group-hover:scale-100 sm:group-hover:opacity-100 sm:group-focus-within:scale-100 sm:group-focus-within:opacity-100',
@@ -287,7 +299,7 @@ export function ProductCard({
           </div>
 
           {/* Hover action pills bottom-right: Add to Bag (hidden for Coming Soon drafts) & Quick View Eye */}
-          <div className="pointer-events-none absolute bottom-2.5 right-2.5 z-30 flex translate-y-1.5 items-center gap-2 opacity-100 transition-all duration-300 sm:opacity-0 sm:group-hover:translate-y-0 sm:group-hover:opacity-100 sm:group-focus-within:translate-y-0 sm:group-focus-within:opacity-100">
+          <div className="pointer-events-none absolute bottom-2.5 right-2.5 z-30 flex translate-y-1.5 items-center gap-2 opacity-100 transition-[transform,opacity] duration-300 sm:opacity-0 sm:group-hover:translate-y-0 sm:group-hover:opacity-100 sm:group-focus-within:translate-y-0 sm:group-focus-within:opacity-100">
             {!comingSoon && (
               <button
                 type="button"
@@ -300,7 +312,7 @@ export function ProductCard({
                 aria-label={soldOut ? `${name} is out of stock` : `Add ${name} to bag`}
                 title={soldOut ? 'Out of stock' : 'Add to bag'}
                 className={cn(
-                  'product-card-action-btn pointer-events-auto flex h-9 w-9 items-center justify-center rounded-full border border-neutral-200 bg-white/95 text-brand-charcoal shadow-md backdrop-blur-sm transition duration-200',
+                  'product-card-action-btn pointer-events-auto flex h-9 w-9 items-center justify-center rounded-full border border-neutral-200 bg-white/95 text-brand-charcoal shadow-md transition-colors duration-200',
                   soldOut
                     ? 'cursor-not-allowed opacity-55'
                     : 'hover:scale-105 hover:border-brand-charcoal hover:bg-brand-charcoal hover:text-white active:scale-95',
@@ -319,7 +331,7 @@ export function ProductCard({
               }}
               aria-label={`Quick view ${name}`}
               title="Quick view"
-              className="product-card-action-btn pointer-events-auto flex h-9 w-9 items-center justify-center rounded-full border border-neutral-200 bg-white/95 text-brand-charcoal shadow-md backdrop-blur-sm transition duration-200 hover:scale-105 hover:border-brand-charcoal hover:bg-brand-charcoal hover:text-white active:scale-95"
+              className="product-card-action-btn pointer-events-auto flex h-9 w-9 items-center justify-center rounded-full border border-neutral-200 bg-white/95 text-brand-charcoal shadow-md transition-colors duration-200 hover:scale-105 hover:border-brand-charcoal hover:bg-brand-charcoal hover:text-white active:scale-95"
             >
               <Icon name="eye" className="h-[16px] w-[16px]" strokeWidth={1.75} />
             </button>
@@ -365,18 +377,20 @@ export function ProductCard({
         </div>
       </article>
 
-      <QuickViewModal
-        open={quickOpen}
-        onClose={() => setQuickOpen(false)}
-        product={product}
-        soldOut={soldOut}
-        onAdd={onAdd}
-        isWishlisted={isItemWishlisted}
-        onToggleWishlist={handleWishlist}
-      />
+      {quickOpen && (
+        <QuickViewModal
+          open={quickOpen}
+          onClose={() => setQuickOpen(false)}
+          product={product}
+          soldOut={soldOut}
+          onAdd={onAdd}
+          isWishlisted={isItemWishlisted}
+          onToggleWishlist={handleWishlist}
+        />
+      )}
     </>
   )
-}
+})
 
 /** Responsive product grid — supports 2, 3, 4, 5, or 6 items per row. */
 export function ProductGrid({ products = [], columns = 5, variant = 'grid', showTier = true, onAdd, onToggleWishlist, isWishlisted, className }) {
@@ -393,14 +407,14 @@ export function ProductGrid({ products = [], columns = 5, variant = 'grid', show
   if (variant === 'list') {
     return (
       <div className={cn('space-y-4', className)}>
-        {products.map((product) => (
+        {products.map((product, index) => (
           <ProductCard
             key={product.id}
             product={product}
             variant="list"
+            eager={index < 6}
             onAdd={onAdd}
             onToggleWishlist={onToggleWishlist}
-            isWishlisted={typeof isWishlisted === 'function' ? isWishlisted(product.id) : isWishlisted}
           />
         ))}
       </div>
@@ -409,15 +423,15 @@ export function ProductGrid({ products = [], columns = 5, variant = 'grid', show
 
   return (
     <div className={cn('grid items-stretch', colClass, gapClass, className)}>
-      {products.map((product) => (
+      {products.map((product, index) => (
         <ProductCard
           key={product.id}
           product={product}
           variant={variant}
           showTier={showTier}
+          eager={index < 10}
           onAdd={onAdd}
           onToggleWishlist={onToggleWishlist}
-          isWishlisted={typeof isWishlisted === 'function' ? isWishlisted(product.id) : isWishlisted}
         />
       ))}
     </div>

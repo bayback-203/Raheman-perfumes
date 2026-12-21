@@ -369,51 +369,6 @@ const PAGES = {
     ],
   },
 
-  perfumers: {
-    eyebrow: 'Our Team',
-    title: 'Our Perfume Makers',
-    subtitle: 'Meet the people who make, test and check every blend at Raheman Perfumes.',
-    seoDescription:
-      'Meet the makers and oil specialists behind Raheman Perfumes crafting oud blends, floral attars and long-lasting signature fragrances.',
-    seoImage: '/studio.png',
-    updated: '2026-08-01',
-    sections: [
-      {
-        kind: 'team',
-        items: [
-          {
-            name: 'Imran Raheman',
-            role: 'Founder & Head Maker',
-            initials: 'IR',
-            specialty: 'Oud, amber, leather',
-            bio: 'Imran started Raheman Perfumes with a simple goal: every attar and strong perfume should get the same care and quality check. He oversees every oud blend himself.',
-          },
-          {
-            name: 'Meera Nair',
-            role: 'Floral Specialist',
-            initials: 'MN',
-            specialty: 'Rose, jasmine, florals',
-            bio: 'Meera spent years working with rose harvests in Kannauj and makes our natural floral blends smell fresh and true.',
-          },
-          {
-            name: 'Arjun Sethi',
-            role: 'Fresh & Daily Scents',
-            initials: 'AS',
-            specialty: 'Citrus, fresh, aqua',
-            bio: 'Arjun creates bright daytime scents and tests citrus oils carefully so every fresh bottle stays crisp all day.',
-          },
-          {
-            name: 'Fatima Sheikh',
-            role: 'Attar & Oil Specialist',
-            initials: 'FS',
-            specialty: 'Pure attars & layering oils',
-            bio: 'Fatima looks after cold resting and oil mixing across all our traditional alcohol-free attars and fragrance blends.',
-          },
-        ],
-      },
-    ],
-  },
-
   journal: {
     eyebrow: 'Guides',
     title: 'Perfume Guides & Tips',
@@ -1093,29 +1048,6 @@ function Section({ section }) {
             items={section.items.map((item, index) => ({ id: item.id ?? `${section.heading}-${index}`, ...item }))}
             allowMultiple
           />
-        </div>
-      )}
-
-      {section.kind === 'team' && (
-        <div className="grid gap-5 sm:grid-cols-2">
-          {section.items.map((person) => (
-            <article key={person.name} className="card-surface flex flex-col p-6">
-              <div className="flex items-center gap-4">
-                <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-brand-charcoal font-serif text-lg font-semibold text-brand-gold">
-                  {person.initials}
-                </span>
-                <div>
-                  <h3 className="text-body-lg font-semibold text-brand-charcoal">{person.name}</h3>
-                  <p className="text-body-sm text-brand-muted">{person.role}</p>
-                </div>
-              </div>
-              <p className="mt-4 text-body-sm leading-relaxed text-ink-variant">{person.bio}</p>
-              <p className="mt-4 flex items-center gap-2 border-t border-brand-border pt-4 text-label-sm font-bold uppercase text-brand-goldDark">
-                <Icon name="sparkle" className="h-3.5 w-3.5" />
-                {person.specialty}
-              </p>
-            </article>
-          ))}
         </div>
       )}
 

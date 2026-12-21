@@ -503,6 +503,7 @@ export function ProductDetailPage() {
               sublabel={product.concentration}
               volume={volume}
               image={mainImage}
+              eager
             />
 
             {hasMultipleImages && (

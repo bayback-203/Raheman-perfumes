@@ -174,6 +174,7 @@ export function FlaconStage({
   hoverImage,
   className,
   compact = false,
+  eager = false,
   aspect = 'square',
   frameless = false,
 }) {
@@ -192,7 +193,7 @@ export function FlaconStage({
       src={entry.src}
       alt={isAlternate ? '' : alt}
       aria-hidden={isAlternate || undefined}
-      loading={isAlternate || compact ? 'lazy' : 'eager'}
+      loading={!isAlternate && eager ? 'eager' : 'lazy'}
       decoding="async"
       onError={(e) => {
         if (!e.currentTarget.src.includes('rehman-placeholder-bottle.png')) {

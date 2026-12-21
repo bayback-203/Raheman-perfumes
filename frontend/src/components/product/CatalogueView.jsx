@@ -249,15 +249,6 @@ export function CatalogueView({
 
   return (
     <div className="bridal-canvas relative flex flex-1 flex-col overflow-x-clip">
-      {/* Soft ambient bridal warmth along the side flanks so side margins are never blank */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -left-28 top-20 h-[38rem] w-80 rounded-full bg-gradient-to-r from-[#FAD9E2]/35 to-transparent blur-3xl"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -right-28 top-32 h-[38rem] w-80 rounded-full bg-gradient-to-l from-[#F5E1B8]/35 to-transparent blur-3xl"
-      />
       <div className="shell relative z-10 flex flex-1 flex-col pb-0 pt-3 sm:pt-4">
       {breadcrumbs.length > 0 && <Breadcrumbs items={breadcrumbs} className="mb-3" />}
 
