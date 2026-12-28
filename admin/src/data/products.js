@@ -146,6 +146,31 @@ export const LONGEVITY_BANDS = [
 export const PROJECTION_BANDS = ['Moderate', 'Moderate to High', 'High Projection', 'High Projection & Lasting', 'Room Filling']
 
 /**
+ * Fixed list of 15 fragrance families (8 major scent families + 7 widely
+ * recognised subfamilies). Compulsory choice in the admin product form so the
+ * storefront's Scent Family filter stays clean and consistent.
+ */
+export const FRAGRANCE_FAMILIES = [
+  // 8 major scent families
+  'Floral',
+  'Woody',
+  'Oriental / Amber',
+  'Fresh',
+  'Citrus',
+  'Aromatic',
+  'Gourmand',
+  'Leather',
+  // 7 commonly recognised subfamilies (total: 15)
+  'Oud',
+  'Spicy',
+  'Aquatic / Marine',
+  'Green',
+  'Fruity',
+  'Musky',
+  'Chypre / Fougère',
+]
+
+/**
  * The badge labels a card can draw.
  *
  * **Not free text, and the reason is visible in the storefront:**

@@ -17,6 +17,7 @@ import {
   OCCASION_IDS,
   LONGEVITY_BANDS,
   PROJECTION_BANDS,
+  FRAGRANCE_FAMILIES,
   TIER_CODE,
   suggestedCost,
 } from '@/data/products'
@@ -622,7 +623,9 @@ export function ProductFormModal({ open, onClose, product = null }) {
     } else if (!categories.some((category) => category.name === draft.category)) {
       next.category = `There is no category called “${draft.category}” yet — add one on Categories & Brands first.`
     }
-    if (!draft.family?.trim()) next.family = 'Fragrance family is required.'
+    if (!draft.family || !FRAGRANCE_FAMILIES.includes(draft.family)) {
+      next.family = 'Please choose a fragrance family from the list.'
+    }
     if (!draft.gender) next.gender = 'Target audience is required.'
     if (!draft.concentration) next.concentration = 'Concentration is required.'
 
@@ -723,7 +726,7 @@ export function ProductFormModal({ open, onClose, product = null }) {
         ...(product ?? {}),
         ...draft,
         name: draft.name.trim(),
-        family: draft.family.trim() || 'Signature Scent',
+        family: draft.family,
         tagline: draft.tagline.trim(),
         description: draft.description.trim(),
         volumes: formattedVolumes,
@@ -866,12 +869,13 @@ export function ProductFormModal({ open, onClose, product = null }) {
             placeholder={categoryOptions.length ? 'Choose a category…' : 'No categories yet — add one on Categories & Brands'}
             error={errors.category}
           />
-          <Input
+          <Select
             label="Fragrance family"
             required
-            value={draft.family}
+            value={FRAGRANCE_FAMILIES.includes(draft.family) ? draft.family : ''}
             onChange={(event) => set('family')(event.target.value)}
-            placeholder="Enter fragrance family"
+            options={FRAGRANCE_FAMILIES}
+            placeholder="Choose a fragrance family…"
             error={errors.family}
           />
           <Select
