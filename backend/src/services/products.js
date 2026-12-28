@@ -90,8 +90,12 @@ function buildQuery(filters = {}) {
   // not on offer here. `$ifNull` because rows written before the reserve
   // existed carry no field at all.
   if (filters.inStock) query.$expr = { $gt: ['$stock', { $ifNull: ['$shopReserve', 0] }] }
-  if (filters.maxPrice) query.listPrice = { ...(query.listPrice ?? {}), $lte: Number(filters.maxPrice) }
-  if (filters.minPrice) query.listPrice = { ...(query.listPrice ?? {}), $gte: Number(filters.minPrice) }
+  if (filters.maxPrice || filters.minPrice) {
+    const priceCond = {}
+    if (filters.maxPrice) priceCond.$lte = Number(filters.maxPrice)
+    if (filters.minPrice) priceCond.$gte = Number(filters.minPrice)
+    query.volumes = { $elemMatch: { price: priceCond } }
+  }
 
   return query
 }

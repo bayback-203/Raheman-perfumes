@@ -702,12 +702,19 @@ export function ProductFormModal({ open, onClose, product = null }) {
     savingRef.current = true
     setSaving(true)
     try {
-      const formattedVolumes = (draft.volumes || []).map((v) => ({
-        size: v.size.trim(),
-        price: Number(v.price),
-        mrp: Number(v.mrp) || Math.round(Number(v.price) * 1.28),
-        label: (v.label || '').trim(),
-      }))
+      const formattedVolumes = (draft.volumes || [])
+        .map((v) => ({
+          size: v.size.trim(),
+          price: Number(v.price),
+          mrp: Number(v.mrp) || Math.round(Number(v.price) * 1.28),
+          label: (v.label || '').trim(),
+        }))
+        .sort((a, b) => {
+          if (a.price !== b.price) return a.price - b.price
+          const sizeA = parseFloat(String(a.size ?? '')) || 0
+          const sizeB = parseFloat(String(b.size ?? '')) || 0
+          return sizeA - sizeB
+        })
 
       const primaryPrice = formattedVolumes[0]?.price ?? Number(draft.price)
       const primaryMrp = formattedVolumes[0]?.mrp ?? (Number(draft.mrp) || Math.round((primaryPrice * 1.28) / 100) * 100)
@@ -932,17 +939,36 @@ export function ProductFormModal({ open, onClose, product = null }) {
 
           {/* Volume rows */}
           <div className="mt-2 flex flex-col gap-2.5">
-            {draft.volumes?.map((vol, idx) => (
+            {(() => {
+              const priced = (draft.volumes || []).map((v, i) => ({
+                i,
+                price: Number(v.price),
+                valid: v.price !== '' && !Number.isNaN(Number(v.price)) && Number(v.price) >= 0,
+              }))
+              const baseIdx = priced
+                .filter((p) => p.valid)
+                .sort((a, b) => a.price - b.price)[0]?.i ?? 0
+              return draft.volumes?.map((vol, idx) => (
               <div
                 key={idx}
-                className="grid grid-cols-1 sm:grid-cols-12 gap-2.5 sm:gap-3 items-center rounded-lg border border-outline-variant/60 bg-white p-3 shadow-xs"
+                className={cn(
+                  'grid grid-cols-1 sm:grid-cols-12 gap-2.5 sm:gap-3 items-center rounded-lg border bg-white p-3 shadow-xs',
+                  idx === baseIdx ? 'border-brand-gold/70' : 'border-outline-variant/60',
+                )}
               >
                 <div className="sm:col-span-3 flex items-center gap-2">
                   <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-shell-obsidian text-[11px] font-bold text-brand-gold">
                     {idx + 1}
                   </span>
                   <div className="flex-1">
-                    <label className="text-[10px] font-bold uppercase tracking-wider text-ink-muted block sm:hidden mb-0.5">Size</label>
+                    <div className="flex items-center gap-1.5 mb-0.5">
+                      <label className="text-[10px] font-bold uppercase tracking-wider text-ink-muted block sm:hidden">Size</label>
+                      {idx === baseIdx && (
+                        <span className="rounded bg-brand-gold/20 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-brand-goldDark">
+                          Base
+                        </span>
+                      )}
+                    </div>
                     <input
                       type="text"
                       value={vol.size}
@@ -995,9 +1021,9 @@ export function ProductFormModal({ open, onClose, product = null }) {
                 </div>
 
                 <div className="sm:col-span-1 flex items-center justify-between sm:justify-end gap-2 pt-1 sm:pt-0">
-                  {idx === 0 && (
+                  {idx === baseIdx && (
                     <span className="rounded bg-brand-gold/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-brand-goldInk sm:hidden">
-                      Primary
+                      Base
                     </span>
                   )}
                   <button
@@ -1014,7 +1040,8 @@ export function ProductFormModal({ open, onClose, product = null }) {
                   </button>
                 </div>
               </div>
-            ))}
+              ))
+            })()}
           </div>
 
           <div className="mt-3 flex flex-wrap items-center justify-between gap-2">

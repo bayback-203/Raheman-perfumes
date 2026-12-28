@@ -1,4 +1,9 @@
 import api from '@/lib/api'
+import { normalizeProductVariants } from '@/lib/format'
+
+const normalizeList = (rows) => (Array.isArray(rows) ? rows.map(normalizeProductVariants) : rows)
+const normalizeBundle = (data) =>
+  data && data.product ? { ...data, product: normalizeProductVariants(data.product) } : data
 
 /**
  * Catalogue reads.
@@ -10,19 +15,19 @@ import api from '@/lib/api'
 
 export const productService = {
   /** The full catalogue. */
-  list: (params = {}) => api.get(`/products?${new URLSearchParams(params)}`),
+  list: (params = {}) => api.get(`/products?${new URLSearchParams(params)}`).then(normalizeList),
 
   /** One product by slug. */
-  detail: (slug) => api.get(`/products/${encodeURIComponent(slug)}`),
+  detail: (slug) => api.get(`/products/${encodeURIComponent(slug)}`).then(normalizeProductVariants),
 
   /** Everything needed to render a PDP in a single round trip. */
-  detailBundle: (slug) => api.get(`/products/${encodeURIComponent(slug)}/bundle`),
+  detailBundle: (slug) => api.get(`/products/${encodeURIComponent(slug)}/bundle`).then(normalizeBundle),
 
   /** Free-text search across name, brand, notes and family. */
-  search: (query) => api.get(`/products/search?q=${encodeURIComponent(query)}`),
+  search: (query) => api.get(`/products/search?q=${encodeURIComponent(query)}`).then(normalizeList),
 
   /** Draft products surfaced in the homepage "Coming Soon" preview shelf. */
-  comingSoon: (limit = 50) => api.get(`/products/coming-soon?limit=${limit}`),
+  comingSoon: (limit = 50) => api.get(`/products/coming-soon?limit=${limit}`).then(normalizeList),
 
   categories: () => api.get('/categories'),
   brands: () => api.get('/brands'),

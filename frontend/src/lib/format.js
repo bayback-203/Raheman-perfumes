@@ -16,6 +16,32 @@ export function discountPercent(mrp, price) {
   return Math.round(((mrp - price) / mrp) * 100)
 }
 
+/** Sort variants from base (lowest price) to highest price. */
+export function sortVolumesByPrice(volumes = []) {
+  if (!Array.isArray(volumes) || volumes.length <= 1) return Array.isArray(volumes) ? volumes : []
+  return [...volumes].sort((a, b) => {
+    const priceA = Number(a?.price) || 0
+    const priceB = Number(b?.price) || 0
+    if (priceA !== priceB) return priceA - priceB
+    const sizeA = parseFloat(String(a?.size ?? '')) || 0
+    const sizeB = parseFloat(String(b?.size ?? '')) || 0
+    return sizeA - sizeB
+  })
+}
+
+/** Ensure product.volumes is ordered base-to-high and top-level price/mrp match the base variant. */
+export function normalizeProductVariants(product) {
+  if (!product || !Array.isArray(product.volumes) || product.volumes.length === 0) return product
+  const volumes = sortVolumesByPrice(product.volumes)
+  const base = volumes[0]
+  return {
+    ...product,
+    volumes,
+    price: base?.price ?? product.price,
+    mrp: base?.mrp ?? product.mrp,
+  }
+}
+
 /** 3499 -> "3,499" */
 export function formatNumber(value) {
   return (Number(value) || 0).toLocaleString('en-IN', { maximumFractionDigits: 0 })

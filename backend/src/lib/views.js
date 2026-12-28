@@ -39,8 +39,26 @@ const idOf = (value) => {
  * @param {object} doc a Product, with `brand` and `category` populated
  * @param {{rating: number, reviewCount: number}} [stats] from the reviews collection
  */
+/** Sort variants from base (lowest price) to highest price. */
+function sortVolumesByPrice(volumes = []) {
+  return [...volumes]
+    .map((entry) => ({
+      size: entry.size,
+      price: Number(entry.price) || 0,
+      mrp: entry.mrp,
+      label: entry.label,
+    }))
+    .sort((a, b) => {
+      if (a.price !== b.price) return a.price - b.price
+      const sizeA = parseFloat(String(a.size ?? '')) || 0
+      const sizeB = parseFloat(String(b.size ?? '')) || 0
+      return sizeA - sizeB
+    })
+}
+
 export function publicProduct(doc, stats = null) {
-  const volume = doc.volumes?.[0] ?? null
+  const volumes = sortVolumesByPrice(doc.volumes ?? [])
+  const volume = volumes[0] ?? null
   const rating = stats?.rating ?? fallbackRating(doc)
   const reviewCount = stats?.reviewCount ?? doc.ratingBaseline?.count ?? 0
 
@@ -60,12 +78,7 @@ export function publicProduct(doc, stats = null) {
       heart: doc.notes?.heart ?? [],
       base: doc.notes?.base ?? [],
     },
-    volumes: (doc.volumes ?? []).map((entry) => ({
-      size: entry.size,
-      price: entry.price,
-      mrp: entry.mrp,
-      label: entry.label,
-    })),
+    volumes,
     price: volume?.price ?? doc.listPrice ?? 0,
     mrp: volume?.mrp ?? doc.listMrp ?? 0,
     rating,
