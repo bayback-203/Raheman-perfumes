@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { ShopBanner } from '@/components/product/ShopBanner'
 import { GiftSetBuilder } from '@/components/product/GiftSetBuilder'
 import { CatalogueView } from '@/components/product/CatalogueView'
@@ -13,6 +13,7 @@ import { useCombos, useCatalogueLoading } from '@/store/catalogueStore'
 export function CombosPage() {
   const dedicatedCombos = useCombos()
   const loading = useCatalogueLoading()
+  const [hasGiftFormats, setHasGiftFormats] = useState(false)
 
   const catalogue = useCatalogue({
     baseProducts: dedicatedCombos,
@@ -38,30 +39,34 @@ export function CombosPage() {
   )
   useJsonLd('breadcrumb', breadcrumbSchema)
 
+  const showCatalogue = !hasGiftFormats || dedicatedCombos.length > 0
+
   return (
     <>
       <ShopBanner
         collection="combos"
         title="Perfume Combos & Gift Sets"
-        subtitle="Curated perfume combos and multi-bottle gift sets at Raheman Perfumes. Browse available sets below or explore individual fragrances and bakhoor packs."
+        subtitle="Curated perfume combos and multi-bottle gift sets at Raheman Perfumes. Choose a box format to build your own combo or browse curated sets below."
       />
 
-      <GiftSetBuilder />
+      <GiftSetBuilder onHasPackages={setHasGiftFormats} />
 
-      <CatalogueView
-        catalogue={catalogue}
-        loading={loading}
-        emptyImage="/states/state-combos-coming.png"
-        emptyTitle="Curated Combo Sets Coming Soon"
-        emptyDescription="Combo bundles are being curated. In the meantime, explore our Original Branded Perfumes, Bakhoor collections, or Bottle Size Guide."
-        lockTier
-        relatedLinks={[
-          { label: 'Original Branded Perfumes', to: '/shop/originals' },
-          { label: 'Bakhoor Collection', to: '/shop/bakhoor' },
-          { label: 'Bottle Size Guide', to: '/pages/size-guide' },
-          { label: 'Active Offers & Deals', to: '/offers' },
-        ]}
-      />
+      {showCatalogue && (
+        <CatalogueView
+          catalogue={catalogue}
+          loading={loading}
+          emptyImage="/states/state-combos-coming.png"
+          emptyTitle="Curated Combo Sets Coming Soon"
+          emptyDescription="Combo bundles are being curated. In the meantime, explore our Original Branded Perfumes, Bakhoor collections, or Bottle Size Guide."
+          lockTier
+          relatedLinks={[
+            { label: 'Original Branded Perfumes', to: '/shop/originals' },
+            { label: 'Bakhoor Collection', to: '/shop/bakhoor' },
+            { label: 'Bottle Size Guide', to: '/pages/size-guide' },
+            { label: 'Active Offers & Deals', to: '/offers' },
+          ]}
+        />
+      )}
     </>
   )
 }

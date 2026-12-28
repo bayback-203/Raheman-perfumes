@@ -68,7 +68,7 @@ export const ADMIN_NAV = [
   },
   {
     id: 'gift-sets',
-    label: 'Gift Sets',
+    label: 'Combo Box Setup',
     to: '/gift-sets',
     icon: 'gift',
     group: 'catalogue',

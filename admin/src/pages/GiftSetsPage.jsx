@@ -16,14 +16,15 @@ const BLANK_FORM = {
   badge: '',
   description: '',
   image: '',
-  pricingMode: 'fixed',
+  pricingMode: 'sum',
   boxPrice: '',
   boxFee: '',
   discountPercent: '',
   maxItemPrice: '',
   maxTotalPrice: '',
-  minBottles: '2',
-  maxBottles: '3',
+  minBottles: '6',
+  maxBottles: '6',
+  allowRange: false,
   allowedSizes: [],
   customSizes: '',
   maxTotalMl: '',
@@ -48,8 +49,9 @@ function toForm(item) {
     discountPercent: item.discountPercent != null ? String(item.discountPercent) : '',
     maxItemPrice: item.maxItemPrice != null ? String(item.maxItemPrice) : '',
     maxTotalPrice: item.maxTotalPrice != null ? String(item.maxTotalPrice) : '',
-    minBottles: String(item.minBottles ?? 2),
-    maxBottles: String(item.maxBottles ?? 3),
+    minBottles: String(item.minBottles ?? 6),
+    maxBottles: String(item.maxBottles ?? 6),
+    allowRange: Number(item.minBottles ?? 6) !== Number(item.maxBottles ?? 6),
     allowedSizes: sizes.filter((s) => presetSet.has(s.toLowerCase())),
     customSizes: custom.join(', '),
     maxTotalMl: item.maxTotalMl != null ? String(item.maxTotalMl) : '',
@@ -114,7 +116,9 @@ export default function GiftSetsPage() {
       return
     }
     const minB = Math.max(1, Math.floor(Number(form.minBottles) || 1))
-    const maxB = Math.max(minB, Math.floor(Number(form.maxBottles) || minB))
+    const maxB = form.allowRange
+      ? Math.max(minB, Math.floor(Number(form.maxBottles) || minB))
+      : minB
     const extraSizes = form.customSizes
       .split(',')
       .map((s) => s.trim())
@@ -185,14 +189,14 @@ export default function GiftSetsPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="font-serif text-headline-md font-semibold text-ink">Gift Set Packages</h1>
+          <h1 className="font-serif text-headline-md font-semibold text-ink">Custom Combo Box Setup</h1>
           <p className="mt-1 text-body-sm text-ink-muted">
-            Create customizable gift boxes with bottle count, ml capacity, allowed sizes, and price limits. Customers build them directly from your live stock.
+            Set box boundaries only — max bottles, total ml capacity, allowed sizes, and budget limit. Customers build their own combo from your live in-stock perfumes &amp; attars.
           </p>
         </div>
         <Button variant="gold" onClick={openCreate}>
           <Icon name="plus" className="h-4 w-4" />
-          New Gift Set Package
+          New Combo Box Rule
         </Button>
       </div>
 
@@ -411,26 +415,55 @@ export default function GiftSetsPage() {
           </div>
 
           <div className="rounded-lg border border-outline-variant/70 bg-surface-low/40 p-4 space-y-4">
-            <p className="text-label-sm font-bold uppercase tracking-wider text-ink-muted">Bottle Count & Capacity Conditions</p>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-label-sm font-bold uppercase tracking-wider text-ink-muted">Box Slots &amp; Capacity Guidelines</p>
+              <Checkbox
+                checked={form.allowRange}
+                onChange={(e) =>
+                  setForm((c) => ({
+                    ...c,
+                    allowRange: e.target.checked,
+                    maxBottles: e.target.checked ? c.maxBottles : c.minBottles,
+                  }))
+                }
+                label="Allow min–max bottle range"
+              />
+            </div>
             <div className="grid gap-4 sm:grid-cols-3">
-              <Input
-                label="Min bottles"
-                type="number"
-                min="1"
-                max="20"
-                required
-                value={form.minBottles}
-                onChange={(e) => setForm((c) => ({ ...c, minBottles: e.target.value }))}
-              />
-              <Input
-                label="Max bottles"
-                type="number"
-                min="1"
-                max="20"
-                required
-                value={form.maxBottles}
-                onChange={(e) => setForm((c) => ({ ...c, maxBottles: e.target.value }))}
-              />
+              {form.allowRange ? (
+                <>
+                  <Input
+                    label="Min bottles"
+                    type="number"
+                    min="1"
+                    max="20"
+                    required
+                    value={form.minBottles}
+                    onChange={(e) => setForm((c) => ({ ...c, minBottles: e.target.value }))}
+                  />
+                  <Input
+                    label="Max bottles"
+                    type="number"
+                    min="1"
+                    max="20"
+                    required
+                    value={form.maxBottles}
+                    onChange={(e) => setForm((c) => ({ ...c, maxBottles: e.target.value }))}
+                  />
+                </>
+              ) : (
+                <div className="sm:col-span-2">
+                  <Input
+                    label="Exact bottles required in box (e.g. 6 = must pick 6, not 5 or 7)"
+                    type="number"
+                    min="1"
+                    max="20"
+                    required
+                    value={form.minBottles}
+                    onChange={(e) => setForm((c) => ({ ...c, minBottles: e.target.value, maxBottles: e.target.value }))}
+                  />
+                </div>
+              )}
               <Input
                 label="Total capacity (ml, optional)"
                 type="number"
