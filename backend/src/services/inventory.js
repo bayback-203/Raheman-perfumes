@@ -204,6 +204,14 @@ export async function deductForOrder(lines, order, session, actor = null) {
   const counter = order.channel === 'Shop'
   const totals = new Map()
   for (const line of lines) {
+    if (Array.isArray(line.giftSetItems) && line.giftSetItems.length > 0) {
+      for (const sub of line.giftSetItems) {
+        if (!sub.product) continue
+        const key = String(sub.product)
+        totals.set(key, (totals.get(key) ?? 0) + Math.abs(line.qty) * Math.abs(sub.qty || 1))
+      }
+      continue
+    }
     if (!line.product) continue
     const key = String(line.product)
     totals.set(key, (totals.get(key) ?? 0) + Math.abs(line.qty))

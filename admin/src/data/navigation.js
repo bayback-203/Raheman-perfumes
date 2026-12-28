@@ -67,6 +67,14 @@ export const ADMIN_NAV = [
     group: 'catalogue',
   },
   {
+    id: 'gift-sets',
+    label: 'Gift Sets',
+    to: '/gift-sets',
+    icon: 'gift',
+    group: 'catalogue',
+    ownerOnly: true,
+  },
+  {
     id: 'inventory',
     label: 'Stock',
     to: '/inventory',

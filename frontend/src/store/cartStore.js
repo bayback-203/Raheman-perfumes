@@ -220,6 +220,46 @@ export const useCartStore = create(
         if (item) get().updateQuantity(lineId, item.quantity - 1)
       },
 
+      addGiftSet(pkg, selectedItems = [], { totalMl = 0, note = '' } = {}) {
+        const sumPrice = selectedItems.reduce((s, entry) => s + Number(entry.price || 0) * (entry.qty || 1), 0)
+        const sumMrp = selectedItems.reduce((s, entry) => s + Number(entry.mrp || entry.price || 0) * (entry.qty || 1), 0)
+        const finalPrice =
+          pkg.pricingMode === 'fixed'
+            ? Math.max(0, Number(pkg.boxPrice) || 0)
+            : Math.max(0, sumPrice - Math.round((sumPrice * (Number(pkg.discountPercent) || 0)) / 100) + (Number(pkg.boxFee) || 0))
+        const bottleCount = selectedItems.length
+        const id = `giftset:${pkg.id}:${Date.now()}`
+        const summaryText = selectedItems.map((entry) => `${entry.name} (${entry.size})`).join(', ')
+        const line = {
+          id,
+          productId: `giftset:${pkg.id}`,
+          giftSetPackageId: pkg.id,
+          giftSetItems: selectedItems.map((entry) => ({
+            productId: entry.productId,
+            slug: entry.slug,
+            name: entry.name,
+            size: entry.size,
+            price: entry.price,
+            mrp: entry.mrp,
+            qty: entry.qty || 1,
+          })),
+          slug: 'combos',
+          name: `${pkg.name} (Custom Gift Set)`,
+          brand: 'Raheman Gift Box',
+          tier: 'Combo',
+          volume: `${bottleCount} bottles${totalMl > 0 ? ` · ${totalMl}ml` : ''}`,
+          price: finalPrice,
+          mrp: Math.max(finalPrice, sumMrp),
+          meta: `Includes: ${summaryText}`,
+          note,
+          images: pkg.image ? [pkg.image] : selectedItems[0]?.image ? [selectedItems[0].image] : ['/pillar-combos.jpg'],
+          kind: 'gift_set',
+          stockLeft: 10,
+          quantity: 1,
+        }
+        set((state) => ({ items: [...state.items, line] }))
+      },
+
       addFreeAttarReward() {
         set((state) => {
           if (state.items.some((item) => item.id === FREE_ATTAR_REWARD.id || item.isLoyaltyReward)) {

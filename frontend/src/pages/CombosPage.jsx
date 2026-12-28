@@ -1,5 +1,6 @@
 import { useMemo } from 'react'
 import { ShopBanner } from '@/components/product/ShopBanner'
+import { GiftSetBuilder } from '@/components/product/GiftSetBuilder'
 import { CatalogueView } from '@/components/product/CatalogueView'
 import { useCatalogue } from '@/hooks/useCatalogue'
 import { usePageMeta } from '@/hooks/usePageMeta'
@@ -44,6 +45,8 @@ export function CombosPage() {
         title="Perfume Combos & Gift Sets"
         subtitle="Curated perfume combos and multi-bottle gift sets at Raheman Perfumes. Browse available sets below or explore individual fragrances and bakhoor packs."
       />
+
+      <GiftSetBuilder />
 
       <CatalogueView
         catalogue={catalogue}

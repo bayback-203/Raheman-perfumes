@@ -7,6 +7,7 @@ import { cacheResponse } from '../lib/cache.js'
 import * as products from '../services/products.js'
 import * as taxonomy from '../services/taxonomy.js'
 import * as coupons from '../services/coupons.js'
+import * as giftSets from '../services/giftSets.js'
 import * as orders from '../services/orders.js'
 import * as settings from '../services/settings.js'
 import config from '../config/env.js'
@@ -168,6 +169,15 @@ router.get(
   '/showcase',
   asyncHandler(async (_req, res) => {
     res.json(await settings.getPublicShowcase())
+  }),
+)
+
+/** Active customizable Gift Set Packages configured by admin. */
+router.get(
+  '/gift-sets',
+  cacheResponse({ ttl: 60, tags: ['gift-sets'] }),
+  asyncHandler(async (_req, res) => {
+    res.json(await giftSets.listPublic())
   }),
 )
 

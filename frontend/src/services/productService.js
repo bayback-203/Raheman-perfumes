@@ -29,6 +29,9 @@ export const productService = {
   /** Draft products surfaced in the homepage "Coming Soon" preview shelf. */
   comingSoon: (limit = 50) => api.get(`/products/coming-soon?limit=${limit}`).then(normalizeList),
 
+  /** Active customizable Gift Set Packages managed in admin. */
+  giftSets: () => api.get('/gift-sets'),
+
   categories: () => api.get('/categories'),
   brands: () => api.get('/brands'),
   coupons: () => api.get('/coupons'),

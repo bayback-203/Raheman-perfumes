@@ -15,6 +15,7 @@ import * as taxonomy from '../services/taxonomy.js'
 import * as inventory from '../services/inventory.js'
 import * as reviews from '../services/reviews.js'
 import * as coupons from '../services/coupons.js'
+import * as giftSets from '../services/giftSets.js'
 import * as analytics from '../services/analytics.js'
 import * as settings from '../services/settings.js'
 import * as media from '../services/media.js'
@@ -1330,6 +1331,67 @@ router.delete(
   asyncHandler(async (req, res) => {
     await media.destroy(req.params.id)
     res.json({ ok: true })
+  }),
+)
+
+/* ─────────────────────────────────────────────────────────── gift sets ──── */
+
+const giftSetBody = z
+  .object({
+    name: safeStr.pipe(z.string().min(1, 'A gift set needs a name.').max(120)),
+    slug: safeStr.pipe(z.string().max(140)).optional(),
+    badge: safeStr.pipe(z.string().max(40)).optional().default(''),
+    description: safeStr.pipe(z.string().max(500)).optional().default(''),
+    image: z.string().trim().max(500).optional().default(''),
+    pricingMode: z.enum(['fixed', 'sum']).optional().default('fixed'),
+    boxPrice: z.coerce.number().nonnegative().optional().default(0),
+    boxFee: z.coerce.number().nonnegative().optional().default(0),
+    discountPercent: z.coerce.number().min(0).max(100).optional().default(0),
+    maxItemPrice: z.union([z.coerce.number().nonnegative(), z.null(), z.literal('')]).optional().nullable(),
+    maxTotalPrice: z.union([z.coerce.number().nonnegative(), z.null(), z.literal('')]).optional().nullable(),
+    minBottles: z.coerce.number().int().min(1).max(20).optional().default(2),
+    maxBottles: z.coerce.number().int().min(1).max(20).optional().default(3),
+    allowedSizes: z.array(z.string().trim().min(1).max(30)).max(20).optional().default([]),
+    maxTotalMl: z.union([z.coerce.number().positive(), z.null(), z.literal('')]).optional().nullable(),
+    allowedTiers: z.array(z.string().trim().min(1).max(40)).max(12).optional().default([]),
+    terms: safeStr.pipe(z.string().max(400)).optional().default(''),
+    active: z.boolean().optional().default(true),
+    sortOrder: z.coerce.number().int().optional().default(0),
+  })
+  .strip()
+
+router.get(
+  '/gift-sets',
+  asyncHandler(async (_req, res) => {
+    res.json({ giftSets: await giftSets.listAdmin() })
+  }),
+)
+
+router.post(
+  '/gift-sets',
+  requireOwner,
+  validate('body', giftSetBody),
+  asyncHandler(async (req, res) => {
+    const item = await giftSets.create(req.body)
+    res.status(201).json({ giftSet: item })
+  }),
+)
+
+router.patch(
+  '/gift-sets/:id',
+  requireOwner,
+  validate('body', giftSetBody.partial()),
+  asyncHandler(async (req, res) => {
+    const item = await giftSets.update(req.params.id, req.body)
+    res.json({ giftSet: item })
+  }),
+)
+
+router.delete(
+  '/gift-sets/:id',
+  requireOwner,
+  asyncHandler(async (req, res) => {
+    res.json(await giftSets.remove(req.params.id))
   }),
 )
 

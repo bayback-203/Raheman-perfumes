@@ -218,6 +218,9 @@ export function CartDrawer() {
                           )}
                           <p className="mt-1 truncate font-manrope text-body-sm font-semibold text-brand-charcoal">{item.name}</p>
                           <p className="text-body-sm text-brand-muted">{item.volume}</p>
+                          {item.meta && (
+                            <p className="mt-0.5 line-clamp-2 text-[11px] leading-snug text-brand-muted">{item.meta}</p>
+                          )}
                         </div>
                         <button
                           type="button"

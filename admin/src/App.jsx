@@ -5,6 +5,7 @@ import LoginPage from '@/pages/LoginPage'
 import DashboardPage from '@/pages/DashboardPage'
 import ProductsPage from '@/pages/ProductsPage'
 import CategoriesBrandsPage from '@/pages/CategoriesBrandsPage'
+import GiftSetsPage from '@/pages/GiftSetsPage'
 import OrdersPage from '@/pages/OrdersPage'
 import RefundRequestsPage from '@/pages/RefundRequestsPage'
 import BillingPage from '@/pages/BillingPage'
@@ -75,6 +76,7 @@ export function AppRoutes() {
         <Route index element={<DashboardPage />} />
         <Route path="products" element={<ProductsPage />} />
         <Route path="categories" element={<CategoriesBrandsPage />} />
+        <Route path="gift-sets" element={<OwnerOnly><GiftSetsPage /></OwnerOnly>} />
         <Route path="orders" element={<OrdersPage />} />
         <Route path="refunds" element={<OwnerOnly><RefundRequestsPage /></OwnerOnly>} />
         <Route path="billing" element={<BillingPage />} />

@@ -446,6 +446,8 @@ export function publicOrder(doc) {
         volume: item.volume,
         qty: item.qty,
         price: item.unitPrice,
+        meta: item.meta || '',
+        giftSetItems: Array.isArray(item.giftSetItems) ? item.giftSetItems : [],
       }
     }),
     total: doc.pricing?.total ?? 0,
@@ -478,6 +480,9 @@ export function adminOrder(doc) {
       qty: item.qty,
       price: item.unitPrice,
       total: item.lineTotal,
+      meta: item.meta || '',
+      note: item.note || '',
+      giftSetItems: Array.isArray(item.giftSetItems) ? item.giftSetItems : [],
     }
   })
 

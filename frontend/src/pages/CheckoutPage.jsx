@@ -333,13 +333,27 @@ export function CheckoutPage() {
     }
 
     const draft = {
-      items: items.map((item) => ({
-        slug: item.slug,
-        productId: item.productId,
-        size: item.volume,
-        qty: item.quantity,
-        isLoyaltyReward: Boolean(item.isLoyaltyReward),
-      })),
+      items: items.map((item) =>
+        item.kind === 'gift_set' && item.giftSetPackageId
+          ? {
+              giftSetPackageId: item.giftSetPackageId,
+              giftSetItems: (item.giftSetItems ?? []).map((sub) => ({
+                productId: sub.productId,
+                slug: sub.slug,
+                size: sub.size,
+                qty: sub.qty || 1,
+              })),
+              qty: item.quantity,
+              note: item.note || undefined,
+            }
+          : {
+              slug: item.slug,
+              productId: item.productId,
+              size: item.volume,
+              qty: item.quantity,
+              isLoyaltyReward: Boolean(item.isLoyaltyReward),
+            },
+      ),
       address: {
         name: `${contact.firstName} ${contact.lastName}`.trim(),
         phone: contact.phone,

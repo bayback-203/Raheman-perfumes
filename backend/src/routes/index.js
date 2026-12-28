@@ -41,6 +41,34 @@ router.use('/admin', adminRoutes)
  * that came from the browser is a price the browser could have edited. Stock
  * leaves the shelf in the same transaction that writes the order.
  */
+const orderLineSchema = z
+  .object({
+    slug: z.string().trim().optional(),
+    productId: z.string().trim().optional(),
+    size: z.string().trim().optional(),
+    volume: z.string().trim().optional(),
+    qty: z.coerce.number().int().positive().max(20).default(1),
+    isLoyaltyReward: z.boolean().optional(),
+    note: z.string().trim().max(200).optional(),
+    comboId: z.string().trim().max(80).optional(),
+    giftSetPackageId: z.string().trim().regex(/^[a-f0-9]{24}$/i).optional(),
+    giftSetItems: z
+      .array(
+        z.object({
+          productId: z.string().trim().optional(),
+          slug: z.string().trim().optional(),
+          size: z.string().trim().optional(),
+          volume: z.string().trim().optional(),
+          qty: z.coerce.number().int().positive().max(20).default(1),
+        }),
+      )
+      .max(20)
+      .optional(),
+  })
+  .refine((item) => item.slug || item.productId || item.giftSetPackageId, {
+    message: 'Each line needs a slug, productId, or giftSetPackageId.',
+  })
+
 router.post(
   '/orders',
   requireCustomer,
@@ -49,21 +77,7 @@ router.post(
     z
       .object({
         items: z
-          .array(
-            z
-              .object({
-                slug: z.string().trim().optional(),
-                productId: z.string().trim().optional(),
-                size: z.string().trim().optional(),
-                volume: z.string().trim().optional(),
-                qty: z.coerce.number().int().positive().max(20).default(1),
-                isLoyaltyReward: z.boolean().optional(),
-                note: z.string().trim().max(200).optional(),
-                comboId: z.string().trim().max(80).optional(),
-                isLoyaltyReward: z.boolean().optional(),
-              })
-              .refine((item) => item.slug || item.productId, { message: 'Each line needs a slug or a productId.' }),
-          )
+          .array(orderLineSchema)
           .min(1, 'An order needs at least one item.')
           .max(40),
         address: z
@@ -123,18 +137,7 @@ router.post(
     z
       .object({
         items: z
-          .array(
-            z
-              .object({
-                slug: z.string().trim().optional(),
-                productId: z.string().trim().optional(),
-                size: z.string().trim().optional(),
-                volume: z.string().trim().optional(),
-                qty: z.coerce.number().int().positive().max(20).default(1),
-                isLoyaltyReward: z.boolean().optional(),
-              })
-              .refine((item) => item.slug || item.productId, { message: 'Each line needs a slug or productId.' }),
-          )
+          .array(orderLineSchema)
           .min(1, 'Need at least one item.'),
         couponCode: z.string().trim().max(30).optional(),
         giftWrap: z.boolean().optional().default(false),

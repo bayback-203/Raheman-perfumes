@@ -1,5 +1,6 @@
 import mongoose from 'mongoose'
-import { Coupon, Customer, Order, ORDER_FLOW, Product, onlineStockOf } from '../models/index.js'
+import { Coupon, Customer, GiftSetPackage, Order, ORDER_FLOW, Product, onlineStockOf } from '../models/index.js'
+import { parseMl } from './giftSets.js'
 import { isStaffUser } from '../middleware/auth.js'
 import { priceOrder } from '../lib/pricing.js'
 import { nextOrderNumber } from '../lib/orderNumber.js'
@@ -114,6 +115,118 @@ async function resolveLine(line, { counter = false } = {}) {
         meta: 'Complimentary 10-Points Loyalty Reward',
         note: 'Free 5ml Artisan Attar Gift',
         comboId: '',
+      },
+    }
+  }
+
+  // Custom Gift Set Package built by shopper from live stock
+  if (line.giftSetPackageId) {
+    const pkg = await GiftSetPackage.findById(line.giftSetPackageId)
+    if (!pkg || !pkg.active) throw unprocessable('This gift set package is no longer available.')
+
+    const rawItems = Array.isArray(line.giftSetItems) ? line.giftSetItems : []
+    const totalBottles = rawItems.reduce((sum, entry) => sum + Math.max(1, Number(entry.qty) || 1), 0)
+    if (totalBottles < pkg.minBottles || totalBottles > pkg.maxBottles) {
+      throw unprocessable(
+        `${pkg.name} requires ${pkg.minBottles === pkg.maxBottles ? `exactly ${pkg.minBottles}` : `${pkg.minBottles}–${pkg.maxBottles}`} bottles (you selected ${totalBottles}).`,
+      )
+    }
+
+    const qty = Math.max(1, Number(line.qty) || 1)
+    const allowedSizesLower = (pkg.allowedSizes ?? []).map((s) => String(s).trim().toLowerCase())
+    const allowedTiersLower = (pkg.allowedTiers ?? []).map((t) => String(t).trim().toLowerCase())
+
+    const resolvedItems = []
+    let sumPrice = 0
+    let sumMrp = 0
+    let totalMl = 0
+    let coverImage = pkg.image || ''
+
+    for (const sub of rawItems) {
+      const subQty = Math.max(1, Number(sub.qty) || 1)
+      const prod = sub.productId
+        ? await Product.findById(sub.productId).populate('images')
+        : await Product.findOne({ slug: String(sub.slug ?? '').toLowerCase() }).populate('images')
+
+      if (!prod || prod.status !== 'Active') {
+        throw unprocessable(`One of the selected fragrances in ${pkg.name} is unavailable.`)
+      }
+      if (allowedTiersLower.length > 0 && !allowedTiersLower.includes(String(prod.tier).toLowerCase())) {
+        throw unprocessable(`${prod.name} (${prod.tier}) is not eligible for ${pkg.name}.`)
+      }
+
+      const wantedSize = String(sub.size ?? sub.volume ?? '').trim()
+      const vol = wantedSize
+        ? prod.volumes.find((entry) => entry.size.toLowerCase() === wantedSize.toLowerCase())
+        : prod.volumes[0]
+      if (!vol) {
+        throw unprocessable(`${prod.name} is not available in ${wantedSize}.`)
+      }
+      if (allowedSizesLower.length > 0 && !allowedSizesLower.includes(String(vol.size).trim().toLowerCase())) {
+        throw unprocessable(`${vol.size} is not allowed in ${pkg.name}. Allowed: ${pkg.allowedSizes.join(', ')}.`)
+      }
+      if (pkg.maxItemPrice != null && Number(vol.price) > Number(pkg.maxItemPrice)) {
+        throw unprocessable(`${prod.name} (${vol.size} · ₹${vol.price}) exceeds the ₹${pkg.maxItemPrice} per-bottle limit for ${pkg.name}.`)
+      }
+
+      const available = counter ? (prod.stock ?? 0) : onlineStockOf(prod)
+      if (available < subQty * qty) {
+        throw conflict(
+          available > 0
+            ? `${prod.name} has only ${available} left in stock for your gift set.`
+            : `${prod.name} is currently out of stock.`,
+        )
+      }
+
+      if (!coverImage) {
+        const firstImg = (prod.images ?? []).find((m) => m?.secureUrl || m?.url)
+        coverImage = firstImg?.secureUrl || firstImg?.url || ''
+      }
+
+      sumPrice += Number(vol.price) * subQty
+      sumMrp += Number(vol.mrp || vol.price) * subQty
+      totalMl += parseMl(vol.size) * subQty
+      resolvedItems.push({
+        product: prod._id,
+        name: prod.name,
+        slug: prod.slug,
+        size: vol.size,
+        price: Number(vol.price),
+        mrp: Number(vol.mrp || vol.price),
+        qty: subQty,
+      })
+    }
+
+    if (pkg.maxTotalMl != null && totalMl > Number(pkg.maxTotalMl)) {
+      throw unprocessable(`${pkg.name} has a maximum capacity of ${pkg.maxTotalMl}ml (selected ${totalMl}ml).`)
+    }
+    if (pkg.maxTotalPrice != null && sumPrice > Number(pkg.maxTotalPrice)) {
+      throw unprocessable(`${pkg.name} allows bottles worth up to ₹${pkg.maxTotalPrice} (selected ₹${sumPrice}).`)
+    }
+
+    const unitPrice =
+      pkg.pricingMode === 'fixed'
+        ? Math.max(0, Number(pkg.boxPrice) || 0)
+        : Math.max(0, sumPrice - Math.round((sumPrice * (Number(pkg.discountPercent) || 0)) / 100) + (Number(pkg.boxFee) || 0))
+
+    const summaryText = resolvedItems.map((entry) => `${entry.name} (${entry.size})`).join(', ')
+    return {
+      product: null,
+      giftSetItems: resolvedItems,
+      item: {
+        product: null,
+        name: `${pkg.name} (Custom Gift Set)`,
+        sku: `GIFT-${pkg.slug.toUpperCase().slice(0, 12)}`,
+        slug: 'combos',
+        image: coverImage,
+        volume: `${totalBottles} bottles${totalMl > 0 ? ` · ${totalMl}ml` : ''}`,
+        qty,
+        unitPrice,
+        lineTotal: unitPrice * qty,
+        meta: `Includes: ${summaryText}`,
+        note: String(line.note ?? '').trim().slice(0, 200),
+        comboId: String(pkg._id),
+        giftSetItems: resolvedItems,
       },
     }
   }

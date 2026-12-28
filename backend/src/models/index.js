@@ -12,6 +12,7 @@ export { Coupon, COUPON_TYPES } from './Coupon.js'
 export { Counter } from './Counter.js'
 export { Customer, CUSTOMER_STATUSES, ADDRESS_TYPES } from './Customer.js'
 export { EmailLog } from './EmailLog.js'
+export { GiftSetPackage, GIFT_SET_PRICING_MODES } from './GiftSetPackage.js'
 export { Media, MEDIA_OWNERS, MEDIA_RESOURCES } from './Media.js'
 export { Order, ORDER_FLOW, ORDER_STATUSES, PAYMENT_STATUSES, REFUND_STATUSES, ORDER_CHANNELS, SHOP_PAYMENT_METHODS, TIMELINE_STAGES } from './Order.js'
 export {

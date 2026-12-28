@@ -70,6 +70,24 @@ const orderItemSchema = new Schema(
     meta: { type: String, default: '' },
     note: { type: String, default: '' },
     comboId: { type: String, default: '' },
+    /** Chosen bottles when this order line is a custom gift set package. */
+    giftSetItems: {
+      type: [
+        new Schema(
+          {
+            product: ref('Product', { required: false, default: null }),
+            name: { type: String, required: true },
+            slug: { type: String, default: '' },
+            size: { type: String, default: '' },
+            price: { type: Number, default: 0 },
+            mrp: { type: Number, default: 0 },
+            qty: { type: Number, default: 1, min: 1 },
+          },
+          { _id: false },
+        ),
+      ],
+      default: [],
+    },
   },
   { _id: true },
 )
