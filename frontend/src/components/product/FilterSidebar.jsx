@@ -214,31 +214,6 @@ export function FilterSidebar({
       </FilterSection>
       )}
 
-      {families.length > 0 && (
-        <FilterSection title="Scent Family" meta={facetLabel('family')} open={isOpen('family')} onToggle={() => toggleSection('family')}>
-          <div className="space-y-2.5">
-            {families.map((family) => {
-              const id = family.id ?? family
-              return (
-                <Checkbox
-                  key={id}
-                  checked={(Array.isArray(filters.family) ? filters.family : []).includes(id)}
-                  onChange={() => toggleIn('family', id)}
-                  label={
-                    <span className="flex w-full items-center justify-between gap-3">
-                      <span className="text-body-sm text-brand-charcoal">{family.label ?? family}</span>
-                      {countFor('family', id) != null && (
-                        <span className="text-body-sm text-brand-muted">({countFor('family', id)})</span>
-                      )}
-                    </span>
-                  }
-                />
-              )
-            })}
-          </div>
-        </FilterSection>
-      )}
-
       <FilterSection
         title="Price"
         meta={filters.price ? `${formatPrice(minPrice)} – ${formatPrice(maxPrice)}` : undefined}
@@ -324,6 +299,31 @@ export function FilterSidebar({
           </div>
         </div>
       </FilterSection>
+
+      {families.length > 0 && (
+        <FilterSection title="Scent Family" meta={facetLabel('family')} open={isOpen('family')} onToggle={() => toggleSection('family')}>
+          <div className="space-y-2.5">
+            {families.map((family) => {
+              const id = family.id ?? family
+              return (
+                <Checkbox
+                  key={id}
+                  checked={(Array.isArray(filters.family) ? filters.family : []).includes(id)}
+                  onChange={() => toggleIn('family', id)}
+                  label={
+                    <span className="flex w-full items-center justify-between gap-3">
+                      <span className="text-body-sm text-brand-charcoal">{family.label ?? family}</span>
+                      {countFor('family', id) != null && (
+                        <span className="text-body-sm text-brand-muted">({countFor('family', id)})</span>
+                      )}
+                    </span>
+                  }
+                />
+              )
+            })}
+          </div>
+        </FilterSection>
+      )}
 
       {brands.length > 0 && (
         <FilterSection title="Brand" meta={facetLabel('brand')} open={isOpen('brand')} onToggle={() => toggleSection('brand')}>

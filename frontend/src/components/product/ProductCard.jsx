@@ -369,7 +369,7 @@ export const ProductCard = memo(function ProductCard({
             {comingSoon ? (
               <p className="text-[11px] font-medium leading-4 text-brand-goldDark">Coming Soon</p>
             ) : (
-              !soldOut && typeof product.stockLeft === 'number' && product.stockLeft <= 5 && (
+              !soldOut && typeof product.stockLeft === 'number' && product.stockLeft <= 3 && (
                 <p className="text-[11px] font-medium leading-4 text-brand-goldDark">Only {product.stockLeft} left</p>
               )
             )}

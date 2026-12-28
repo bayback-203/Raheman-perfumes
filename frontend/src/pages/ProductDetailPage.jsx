@@ -695,8 +695,8 @@ export function ProductDetailPage() {
             </div>
           </div>
 
-          {/* Live stock progress bar */}
-          {!comingSoon && (soldOut || typeof stockLeft === 'number') && (
+          {/* Live stock progress bar — only shown when sold out or at last 3 pieces */}
+          {!comingSoon && (soldOut || (typeof stockLeft === 'number' && stockLeft <= 3)) && (
             <div className="mt-5">
               <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-brand-charcoal">
                 <span
@@ -709,17 +709,13 @@ export function ProductDetailPage() {
                     className={cn('h-1.5 w-1.5 rounded-full', soldOut ? 'bg-[#C81E1E]' : 'bg-[#11100F]')}
                   />
                 </span>
-                {soldOut
-                  ? 'OUT OF STOCK ONLINE'
-                  : stockLeft <= 25
-                    ? `ONLY ${stockLeft} LEFT IN STOCK`
-                    : `${stockLeft} IN STOCK — READY TO SHIP`}
+                {soldOut ? 'OUT OF STOCK ONLINE' : `ONLY ${stockLeft} LEFT IN STOCK`}
               </p>
               <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-neutral-200">
                 <div
                   className={cn('h-full rounded-full transition-all duration-500', soldOut ? 'bg-[#C81E1E]' : 'bg-[#11100F]')}
                   style={{
-                    width: soldOut ? '100%' : `${Math.min(100, Math.max(15, Math.round((stockLeft / 25) * 100)))}%`,
+                    width: soldOut ? '100%' : `${Math.min(100, Math.max(20, Math.round((stockLeft / 3) * 100)))}%`,
                   }}
                 />
               </div>
