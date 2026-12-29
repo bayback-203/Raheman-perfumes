@@ -75,7 +75,7 @@ function toForm(item) {
 }
 
 export default function GiftSetsPage() {
-  const toast = useUiStore((s) => s.toast)
+  const toast = useUiStore((s) => s.pushToast)
   const [items, setItems] = useState([])
   const [loading, setLoading] = useState(true)
   const [modalOpen, setModalOpen] = useState(false)
