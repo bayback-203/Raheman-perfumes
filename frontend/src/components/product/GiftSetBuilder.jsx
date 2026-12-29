@@ -226,91 +226,68 @@ export function GiftSetBuilder({ onHasPackages, className = '' }) {
 
   if (loading || packages.length === 0) return null
 
-  // ── STEP 1: Choose Box Format ─────────────────────────────────────────────
+  // ── STEP 1: Choose Box Format (clean ProductCard-style grid) ────────────────
   if (!activePkg) {
     return (
       <section className={cn('shell pt-8 pb-10', className)}>
-        <div className="mb-6">
-          <p className="text-label-sm font-bold uppercase tracking-[0.2em] text-brand-goldDark">
-            Select Your Box Format
-          </p>
-          <h2 className="mt-1 font-serif text-headline-md font-semibold text-brand-charcoal">
-            Create Your Own Combo
-          </h2>
-          <p className="mt-1 max-w-2xl text-body-sm text-brand-muted">
-            Choose a gift box format below, enter it, and pick your own perfumes or attars within the box limits.
-          </p>
-        </div>
-
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {packages.map((pkg) => (
+        <div className="grid grid-cols-2 items-stretch gap-3.5 sm:grid-cols-3 sm:gap-4 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
+          {packages.map((pkg, index) => (
             <article
               key={pkg.id}
-              className="flex flex-col overflow-hidden rounded-2xl border border-[#EFE3CF] bg-gradient-to-b from-white via-[#FFFDF9] to-[#FDF6EB]/90 shadow-card transition hover:-translate-y-0.5 hover:border-brand-gold/70"
+              onClick={() => enterFormat(pkg)}
+              role="button"
+              tabIndex={0}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault()
+                  enterFormat(pkg)
+                }
+              }}
+              className="product-card product-card-grid group relative flex h-full w-full cursor-pointer flex-col rounded-xl border border-[#EFE3CF] bg-gradient-to-b from-white via-[#FFFDF9] to-[#FDF6EB]/90 p-3 shadow-card hover:-translate-y-1.5 hover:border-brand-gold/70 hover:shadow-[0_18px_38px_-12px_rgba(200,155,60,0.26)]"
             >
-              {pkg.image ? (
-                <div className="aspect-[16/9] w-full overflow-hidden bg-brand-cream">
-                  <img src={pkg.image} alt={pkg.name} className="h-full w-full object-cover" loading="lazy" />
-                </div>
-              ) : null}
-
-              <div className="flex flex-1 flex-col p-5">
-                <div className="flex items-start justify-between gap-2">
-                  <h3 className="font-serif text-xl font-semibold text-brand-charcoal">{pkg.name}</h3>
-                  {pkg.badge && (
-                    <span className="shrink-0 rounded-full bg-brand-gold/20 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-brand-goldDark">
-                      {pkg.badge}
-                    </span>
-                  )}
+              <div className="product-card-stage relative overflow-hidden rounded-lg border border-[#F3E9D8] bg-gradient-to-br from-[#FFFDF9] via-[#FDF4F6] to-[#FBF1E1]">
+                <div className="aspect-square w-full overflow-hidden">
+                  <img
+                    src={pkg.image || '/pillar-combos.jpg'}
+                    alt={pkg.name}
+                    loading={index < 10 ? 'eager' : 'lazy'}
+                    decoding="async"
+                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                  />
                 </div>
 
-                <p className="mt-1 text-body-md font-semibold text-brand-goldDark">{packagePriceLabel(pkg)}</p>
-
-                {pkg.description && (
-                  <p className="mt-2 text-body-sm leading-relaxed text-brand-muted">{pkg.description}</p>
-                )}
-
-                <div className="mt-4 flex flex-wrap gap-1.5 text-[11px] font-medium text-brand-charcoal">
-                  <span className="rounded-full border border-brand-border bg-white px-2.5 py-0.5">
-                    {pkg.minBottles === pkg.maxBottles
-                      ? `Exactly ${pkg.minBottles} bottles required`
-                      : `${pkg.minBottles}–${pkg.maxBottles} bottles`}
+                <div className="pointer-events-none absolute left-2.5 top-2.5 z-20">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-[#3E6B48] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white shadow-sm">
+                    {pkg.badge || 'GIFT BOX'}
                   </span>
-                  {pkg.maxTotalMl != null && (
-                    <span className="rounded-full border border-brand-border bg-white px-2.5 py-0.5">
-                      Max {pkg.maxTotalMl}ml capacity
-                    </span>
-                  )}
-                  {pkg.maxItemPrice != null && (
-                    <span className="rounded-full border border-brand-border bg-white px-2.5 py-0.5">
-                      Up to {formatPrice(pkg.maxItemPrice)}/bottle
-                    </span>
-                  )}
-                  {pkg.maxTotalPrice != null && (
-                    <span className="rounded-full border border-brand-border bg-white px-2.5 py-0.5">
-                      Up to {formatPrice(pkg.maxTotalPrice)} total
-                    </span>
-                  )}
-                  {pkg.allowedSizes?.length > 0 && (
-                    <span className="rounded-full border border-brand-border bg-white px-2.5 py-0.5">
-                      Sizes: {pkg.allowedSizes.join(', ')}
-                    </span>
-                  )}
-                  {pkg.allowedTiers?.length > 0 && (
-                    <span className="rounded-full border border-brand-border bg-white px-2.5 py-0.5">
-                      {pkg.allowedTiers.join(' · ')}
-                    </span>
-                  )}
                 </div>
 
-                {pkg.terms && <p className="mt-3 text-[12px] text-brand-muted">{pkg.terms}</p>}
+                <span className="product-card-discount pointer-events-none absolute bottom-2.5 left-2.5 z-20 rounded-full border border-brand-gold/45 bg-gradient-to-r from-[#FFFDF9] to-[#FBF0DA] px-2.5 py-0.5 text-[11px] font-semibold tracking-tight text-brand-charcoal shadow-sm">
+                  {pkg.minBottles === pkg.maxBottles
+                    ? `${pkg.minBottles} Bottles`
+                    : `${pkg.minBottles}–${pkg.maxBottles} Bottles`}
+                </span>
+              </div>
 
-                <div className="mt-auto pt-5">
-                  <Button variant="primary" className="w-full" onClick={() => enterFormat(pkg)}>
-                    <Icon name="gift" className="h-4 w-4" />
-                    Select Format &amp; Fill Box
-                  </Button>
+              <div className="flex flex-1 flex-col pt-3 text-left">
+                <h3 className="truncate font-manrope text-[15px] font-semibold leading-snug text-brand-charcoal sm:text-[15.5px] decoration-1 underline-offset-4 group-hover:underline">
+                  {pkg.name}
+                </h3>
+
+                <div className="mt-1 flex flex-wrap items-baseline gap-2">
+                  <span className="font-inter text-[15px] font-semibold text-brand-charcoal sm:text-[15.5px]">
+                    {pkg.pricingMode === 'fixed' ? formatPrice(pkg.boxPrice) : packagePriceLabel(pkg)}
+                  </span>
                 </div>
+
+                <p className="mt-1 truncate text-[11px] font-medium text-brand-goldDark">
+                  {[
+                    pkg.maxTotalMl != null ? `Max ${pkg.maxTotalMl}ml` : null,
+                    pkg.maxTotalPrice != null ? `Up to ${formatPrice(pkg.maxTotalPrice)}` : null,
+                  ]
+                    .filter(Boolean)
+                    .join(' · ') || 'Customize Box'}
+                </p>
               </div>
             </article>
           ))}
