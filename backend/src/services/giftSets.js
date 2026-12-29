@@ -72,13 +72,30 @@ export async function listAdmin() {
   return docs.map(serializeGiftSet)
 }
 
+function escapeRegex(str) {
+  return String(str).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+}
+
+async function assertUniqueName(name, excludeId = null) {
+  const trimmed = String(name ?? '').trim()
+  if (!trimmed) return
+  const query = { name: { $regex: new RegExp(`^${escapeRegex(trimmed)}$`, 'i') } }
+  if (excludeId) query._id = { $ne: excludeId }
+  const existing = await GiftSetPackage.findOne(query).select('_id').lean()
+  if (existing) {
+    throw conflict(`A custom box named "${trimmed}" already exists. Please use a different name.`)
+  }
+}
+
 export async function create(input) {
+  const trimmedName = input.name.trim()
+  await assertUniqueName(trimmedName)
   const minBottles = Math.max(1, Math.floor(Number(input.minBottles) || 1))
   const maxBottles = Math.max(minBottles, Math.floor(Number(input.maxBottles) || minBottles))
-  const slug = await uniqueSlug(input.slug || input.name)
+  const slug = await uniqueSlug(input.slug || trimmedName)
 
   const doc = await GiftSetPackage.create({
-    name: input.name.trim(),
+    name: trimmedName,
     slug,
     badge: (input.badge || '').trim(),
     description: (input.description || '').trim(),
@@ -106,7 +123,11 @@ export async function update(id, input) {
   const doc = await GiftSetPackage.findById(id)
   if (!doc) throw notFound('Gift set package not found.')
 
-  if (input.name !== undefined) doc.name = input.name.trim()
+  if (input.name !== undefined) {
+    const trimmedName = input.name.trim()
+    await assertUniqueName(trimmedName, doc._id)
+    doc.name = trimmedName
+  }
   if (input.slug !== undefined && input.slug.trim()) {
     doc.slug = await uniqueSlug(input.slug, doc._id)
   }

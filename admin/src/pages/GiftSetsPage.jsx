@@ -126,8 +126,19 @@ export default function GiftSetsPage() {
 
   const handleSave = async (e) => {
     e.preventDefault()
-    if (!form.name.trim()) {
+    const trimmedName = form.name.trim()
+    if (!trimmedName) {
+      setFormError('Package name is required.')
       toast({ title: 'Package name is required', tone: 'error' })
+      return
+    }
+    const duplicate = items.some(
+      (row) => row.id !== editing?.id && String(row.name ?? '').trim().toLowerCase() === trimmedName.toLowerCase(),
+    )
+    if (duplicate) {
+      const msg = `A custom box named "${trimmedName}" already exists. Please use a different name.`
+      setFormError(msg)
+      toast({ title: 'Duplicate box name', description: msg, tone: 'error' })
       return
     }
     const minB = Math.max(1, Math.floor(Number(form.minBottles) || 1))
