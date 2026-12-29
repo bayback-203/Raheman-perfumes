@@ -133,7 +133,7 @@ export function FilterSidebar({
     (Array.isArray(filters.concentration) ? filters.concentration.length : 0) +
     (filters.inStock ? 1 : 0) +
     (filters.price ? 1 : 0) +
-    (filters.size ? 1 : 0) +
+    (Array.isArray(filters.size) ? filters.size.length : filters.size ? 1 : 0) +
     (filters.bestseller ? 1 : 0) +
     (filters.isNew ? 1 : 0)
 
@@ -340,27 +340,38 @@ export function FilterSidebar({
       {showQuantity && quantityOptions.length > 0 && (
         <FilterSection
           title="Quantity"
-          meta={filters.size || undefined}
+          meta={
+            Array.isArray(filters.size)
+              ? filters.size.length
+                ? filters.size.map((s) => s.toUpperCase()).join(', ')
+                : undefined
+              : filters.size
+                ? String(filters.size).toUpperCase()
+                : undefined
+          }
           open={isOpen('quantity')}
           onToggle={() => toggleSection('quantity')}
         >
-          <div className="flex flex-wrap gap-2">
+          <div className="space-y-2.5">
             {quantityOptions.map((sz) => {
-              const active = String(filters.size ?? '').toLowerCase() === sz.key
+              const selectedSizes = Array.isArray(filters.size)
+                ? filters.size.map((s) => String(s).toLowerCase())
+                : filters.size
+                  ? [String(filters.size).toLowerCase()]
+                  : []
+              const checked = selectedSizes.includes(sz.key)
               return (
-                <button
+                <Checkbox
                   key={sz.key}
-                  type="button"
-                  onClick={() => patch('size', active ? undefined : sz.key)}
-                  className={cn(
-                    'rounded-full border px-3 py-1.5 text-label-sm font-bold uppercase transition',
-                    active
-                      ? 'border-brand-charcoal bg-brand-charcoal text-brand-ivory'
-                      : 'border-brand-border text-ink-variant hover:border-brand-gold hover:text-brand-goldDark',
-                  )}
-                >
-                  {sz.label}
-                </button>
+                  checked={checked}
+                  onChange={() => {
+                    const next = checked
+                      ? selectedSizes.filter((s) => s !== sz.key)
+                      : [...selectedSizes, sz.key]
+                    patch('size', next.length ? next : undefined)
+                  }}
+                  label={<span className="text-body-sm uppercase text-brand-charcoal">{sz.label}</span>}
+                />
               )
             })}
           </div>

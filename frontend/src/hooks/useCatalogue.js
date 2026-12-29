@@ -129,8 +129,9 @@ function matchesFilter(product, key, value) {
       return !value || product.inStock
     case 'size': {
       const norm = (s) => String(s ?? '').replace(/\s+/g, '').trim().toLowerCase()
-      const wanted = norm(value)
-      return (product.volumes ?? []).some((v) => norm(v.size) === wanted)
+      const wantedList = (Array.isArray(value) ? value : [value]).map(norm).filter(Boolean)
+      if (!wantedList.length) return true
+      return (product.volumes ?? []).some((v) => wantedList.includes(norm(v.size)))
     }
     case 'price': {
       const [min, max] = value
@@ -195,11 +196,11 @@ export function useCatalogue({
   const safePage = Math.min(page, totalPages)
   const pageItems = useMemo(() => {
     const slice = sorted.slice((safePage - 1) * pageSize, safePage * pageSize)
-    if (!filters.size) return slice
+    if (!filters.size || (Array.isArray(filters.size) && filters.size.length === 0)) return slice
     const norm = (s) => String(s ?? '').replace(/\s+/g, '').trim().toLowerCase()
-    const wanted = norm(filters.size)
+    const wantedList = (Array.isArray(filters.size) ? filters.size : [filters.size]).map(norm).filter(Boolean)
     return slice.map((product) => {
-      const matchedVol = (product.volumes ?? []).find((v) => norm(v.size) === wanted)
+      const matchedVol = (product.volumes ?? []).find((v) => wantedList.includes(norm(v.size)))
       if (!matchedVol) return product
       return {
         ...product,
