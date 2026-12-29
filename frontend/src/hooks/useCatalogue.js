@@ -127,6 +127,11 @@ function matchesFilter(product, key, value) {
     }
     case 'inStock':
       return !value || product.inStock
+    case 'size': {
+      const norm = (s) => String(s ?? '').replace(/\s+/g, '').trim().toLowerCase()
+      const wanted = norm(value)
+      return (product.volumes ?? []).some((v) => norm(v.size) === wanted)
+    }
     case 'price': {
       const [min, max] = value
       return product.price >= min && product.price <= max
@@ -188,10 +193,22 @@ export function useCatalogue({
 
   const totalPages = Math.max(1, Math.ceil(sorted.length / pageSize))
   const safePage = Math.min(page, totalPages)
-  const pageItems = useMemo(
-    () => sorted.slice((safePage - 1) * pageSize, safePage * pageSize),
-    [sorted, safePage, pageSize],
-  )
+  const pageItems = useMemo(() => {
+    const slice = sorted.slice((safePage - 1) * pageSize, safePage * pageSize)
+    if (!filters.size) return slice
+    const norm = (s) => String(s ?? '').replace(/\s+/g, '').trim().toLowerCase()
+    const wanted = norm(filters.size)
+    return slice.map((product) => {
+      const matchedVol = (product.volumes ?? []).find((v) => norm(v.size) === wanted)
+      if (!matchedVol) return product
+      return {
+        ...product,
+        price: matchedVol.price,
+        mrp: matchedVol.mrp ?? matchedVol.price,
+        volumes: [matchedVol, ...(product.volumes ?? []).filter((v) => v !== matchedVol)],
+      }
+    })
+  }, [sorted, safePage, pageSize, filters.size])
 
   const facets = useMemo(
     () => ({

@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { Link } from '@/components/ui/AppLink'
 import cn from '@/lib/cn'
 import { Icon } from '@/components/ui/Icon'
@@ -10,7 +10,7 @@ import { Drawer } from '@/components/ui/Modal'
 import { ProductGrid } from '@/components/product/ProductCard'
 import { FilterSidebar, SortSelect } from '@/components/product/FilterSidebar'
 import { useShopActions } from '@/components/home/Showcase'
-import { useCatalogueUnavailable } from '@/store/catalogueStore'
+import { useCatalogueStore, useCatalogueUnavailable } from '@/store/catalogueStore'
 
 /**
  * Modern luxury density & layout controller:
@@ -208,6 +208,7 @@ export function CatalogueView({
   // "The server never answered" must read differently from "nothing matches":
   // clearing filters cannot fix an unreachable shop.
   const unavailable = useCatalogueUnavailable()
+  const allCatalogueProducts = useCatalogueStore((state) => state.products)
 
   const {
     products,
@@ -232,6 +233,26 @@ export function CatalogueView({
   const resultsRef = useRef(null)
 
   const handleClear = onClearFiltersOverride ?? clearFilters
+
+  const isAttarView = Array.isArray(filters.tier) && filters.tier.length === 1 && filters.tier[0] === 'Attar'
+  const attarSizes = useMemo(() => {
+    if (!isAttarView) return []
+    const map = new Map()
+    for (const p of allCatalogueProducts) {
+      if (!p || p.comingSoon || p.status === 'Draft') continue
+      const isAttar = p.tier === 'Attar' || p.collections?.includes('attars')
+      if (!isAttar) continue
+      for (const vol of p.volumes ?? []) {
+        const key = String(vol.size ?? '').replace(/\s+/g, '').trim().toLowerCase()
+        if (!key) continue
+        if (!map.has(key)) {
+          const ml = parseFloat(key)
+          map.set(key, { key, label: key, ml: Number.isFinite(ml) ? ml : 9999 })
+        }
+      }
+    }
+    return [...map.values()].sort((a, b) => a.ml - b.ml || a.label.localeCompare(b.label))
+  }, [isAttarView, allCatalogueProducts])
 
   const renderSidebar = (onClose) => (
     <FilterSidebar
@@ -327,9 +348,48 @@ export function CatalogueView({
             </div>
           </div>
 
-          {activeChips.length > 0 && (
-            <div className="border-b border-brand-border py-4">
-              <ActiveChips chips={activeChips} onRemove={removeChip} onClear={handleClear} />
+          {(activeChips.length > 0 || (isAttarView && attarSizes.length > 0)) && (
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-brand-border py-4">
+              <div>
+                {activeChips.length > 0 && (
+                  <ActiveChips chips={activeChips} onRemove={removeChip} onClear={handleClear} />
+                )}
+              </div>
+
+              {isAttarView && attarSizes.length > 0 && (
+                <div className="ml-auto flex flex-wrap items-center gap-1.5" aria-label="Attar volume filter">
+                  <button
+                    type="button"
+                    onClick={() => setFilters({ ...filters, size: undefined })}
+                    className={cn(
+                      'rounded-full border px-3 py-1 text-[11px] font-semibold uppercase tracking-wide transition',
+                      !filters.size
+                        ? 'border-brand-charcoal bg-brand-charcoal text-white'
+                        : 'border-brand-border bg-white text-brand-muted hover:border-brand-gold hover:text-brand-charcoal',
+                    )}
+                  >
+                    All ML
+                  </button>
+                  {attarSizes.map((sz) => {
+                    const active = String(filters.size ?? '').toLowerCase() === sz.key
+                    return (
+                      <button
+                        key={sz.key}
+                        type="button"
+                        onClick={() => setFilters({ ...filters, size: active ? undefined : sz.key })}
+                        className={cn(
+                          'rounded-full border px-3 py-1 text-[11px] font-semibold uppercase tracking-wide transition',
+                          active
+                            ? 'border-brand-charcoal bg-brand-charcoal text-white'
+                            : 'border-brand-border bg-white text-brand-muted hover:border-brand-gold hover:text-brand-charcoal',
+                        )}
+                      >
+                        {sz.label}
+                      </button>
+                    )
+                  })}
+                </div>
+              )}
             </div>
           )}
 

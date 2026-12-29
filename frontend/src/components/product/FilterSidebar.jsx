@@ -1,10 +1,11 @@
-import { useRef, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import cn from '@/lib/cn'
 import { formatPrice } from '@/lib/format'
 import { Icon } from '@/components/ui/Icon'
 import { Checkbox } from '@/components/ui/Form'
 import { TIER_LIST } from '@/data/tiers'
 import { SORT_OPTIONS, GENDERS, CONCENTRATIONS } from '@/data/categories'
+import { useCatalogueStore } from '@/store/catalogueStore'
 
 /** Collapsible filter group. Local to the sidebar — the checkbox bodies are too
  *  rich for the shared copy-only Accordion. */
@@ -62,12 +63,37 @@ export function FilterSidebar({
   onClose,
   lockTier = false,
 }) {
-  const [openSections, setOpenSections] = useState(['tier', 'family', 'price'])
+  const [openSections, setOpenSections] = useState([])
+  const allProducts = useCatalogueStore((state) => state.products)
+
+  const selectedTiers = Array.isArray(filters.tier) ? filters.tier : []
+  const showQuantity = selectedTiers.length > 0 && !selectedTiers.includes('Original')
+
+  const quantityOptions = useMemo(() => {
+    if (!showQuantity) return []
+    const tierSet = new Set(selectedTiers.map((t) => String(t).toLowerCase()))
+    const map = new Map()
+    for (const p of allProducts) {
+      if (!p || p.comingSoon || p.status === 'Draft') continue
+      const t = String(p.tier ?? '').toLowerCase()
+      if (!tierSet.has(t)) continue
+      for (const vol of p.volumes ?? []) {
+        const key = String(vol.size ?? '').replace(/\s+/g, '').trim().toLowerCase()
+        if (!key) continue
+        if (!map.has(key)) {
+          const num = parseFloat(key)
+          map.set(key, { key, label: key, num: Number.isFinite(num) ? num : 9999 })
+        }
+      }
+    }
+    return [...map.values()].sort((a, b) => a.num - b.num || a.label.localeCompare(b.label))
+  }, [showQuantity, selectedTiers, allProducts])
 
   const availableSections = [
     !lockTier && 'tier',
-    families.length > 0 && 'family',
     'price',
+    showQuantity && quantityOptions.length > 0 && 'quantity',
+    families.length > 0 && 'family',
     brands.length > 0 && 'brand',
     'gender',
     'concentration',
@@ -86,6 +112,15 @@ export function FilterSidebar({
     const raw = filters[key]
     const current = Array.isArray(raw) ? raw : []
     const next = current.includes(value) ? current.filter((entry) => entry !== value) : [...current, value]
+    if (key === 'tier') {
+      const nextHasQty = next.length > 0 && !next.includes('Original')
+      onChange?.({
+        ...filters,
+        tier: next.length ? next : undefined,
+        ...(nextHasQty ? {} : { size: undefined }),
+      })
+      return
+    }
     patch(key, next.length ? next : undefined)
   }
 
@@ -97,6 +132,7 @@ export function FilterSidebar({
     (Array.isArray(filters.concentration) ? filters.concentration.length : 0) +
     (filters.inStock ? 1 : 0) +
     (filters.price ? 1 : 0) +
+    (filters.size ? 1 : 0) +
     (filters.bestseller ? 1 : 0) +
     (filters.isNew ? 1 : 0)
 
@@ -299,6 +335,36 @@ export function FilterSidebar({
           </div>
         </div>
       </FilterSection>
+
+      {showQuantity && quantityOptions.length > 0 && (
+        <FilterSection
+          title="Quantity"
+          meta={filters.size || undefined}
+          open={isOpen('quantity')}
+          onToggle={() => toggleSection('quantity')}
+        >
+          <div className="flex flex-wrap gap-2">
+            {quantityOptions.map((sz) => {
+              const active = String(filters.size ?? '').toLowerCase() === sz.key
+              return (
+                <button
+                  key={sz.key}
+                  type="button"
+                  onClick={() => patch('size', active ? undefined : sz.key)}
+                  className={cn(
+                    'rounded-full border px-3 py-1.5 text-label-sm font-bold uppercase transition',
+                    active
+                      ? 'border-brand-charcoal bg-brand-charcoal text-brand-ivory'
+                      : 'border-brand-border text-ink-variant hover:border-brand-gold hover:text-brand-goldDark',
+                  )}
+                >
+                  {sz.label}
+                </button>
+              )
+            })}
+          </div>
+        </FilterSection>
+      )}
 
       {families.length > 0 && (
         <FilterSection title="Scent Family" meta={facetLabel('family')} open={isOpen('family')} onToggle={() => toggleSection('family')}>
