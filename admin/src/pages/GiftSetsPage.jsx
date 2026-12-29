@@ -5,8 +5,20 @@ import { Button } from '@/components/ui/Button'
 import { Input, Select, Textarea, Checkbox } from '@/components/ui/Form'
 import { Modal } from '@/components/ui/Modal'
 import { Icon } from '@/components/ui/Icon'
+import { ImageUploader } from '@/components/media/ImageUploader'
 import { formatPrice } from '@/lib/format'
 import { useUiStore } from '@/store/uiStore'
+
+const BADGE_OPTIONS = [
+  { value: '', label: 'None' },
+  { value: 'Most Popular', label: 'Most Popular' },
+  { value: 'Best Value', label: 'Best Value' },
+  { value: 'Gift Ready', label: 'Gift Ready' },
+  { value: 'Limited Edition', label: 'Limited Edition' },
+  { value: 'New', label: 'New' },
+  { value: 'Bestseller', label: 'Bestseller' },
+  { value: 'Luxury Box', label: 'Luxury Box' },
+]
 
 const SIZE_PRESETS = ['3ml', '6ml', '10ml', '12ml', '15ml', '20ml', '30ml', '50ml', '100ml']
 const TIER_OPTIONS = ['Original', 'Inspired', 'Mixed', 'Attar', 'Bakhoor', 'Car Perfume']
@@ -69,6 +81,7 @@ export default function GiftSetsPage() {
   const [modalOpen, setModalOpen] = useState(false)
   const [editing, setEditing] = useState(null)
   const [form, setForm] = useState(BLANK_FORM)
+  const [formError, setFormError] = useState('')
   const [saving, setSaving] = useState(false)
 
   const load = async () => {
@@ -90,12 +103,14 @@ export default function GiftSetsPage() {
   const openCreate = () => {
     setEditing(null)
     setForm(BLANK_FORM)
+    setFormError('')
     setModalOpen(true)
   }
 
   const openEdit = (item) => {
     setEditing(item)
     setForm(toForm(item))
+    setFormError('')
     setModalOpen(true)
   }
 
@@ -146,6 +161,7 @@ export default function GiftSetsPage() {
       sortOrder: Math.floor(Number(form.sortOrder) || 0),
     }
 
+    setFormError('')
     setSaving(true)
     try {
       if (editing) {
@@ -158,7 +174,9 @@ export default function GiftSetsPage() {
       setModalOpen(false)
       await load()
     } catch (err) {
-      toast({ title: 'Save failed', description: err.message, tone: 'error' })
+      const msg = err?.message || 'Could not save package. Make sure the backend server is updated and running.'
+      setFormError(msg)
+      toast({ title: 'Save failed', description: msg, tone: 'error' })
     } finally {
       setSaving(false)
     }
@@ -318,6 +336,11 @@ export default function GiftSetsPage() {
         size="lg"
       >
         <form onSubmit={handleSave} className="space-y-5">
+          {formError && (
+            <div className="rounded-lg border border-error/40 bg-error/10 px-3.5 py-2.5 text-body-sm font-medium text-error">
+              {formError}
+            </div>
+          )}
           <div className="grid gap-4 sm:grid-cols-2">
             <Input
               label="Package name"
@@ -326,11 +349,11 @@ export default function GiftSetsPage() {
               onChange={(e) => setForm((c) => ({ ...c, name: e.target.value }))}
               placeholder="e.g. Royal 3-Bottle Attar Box"
             />
-            <Input
+            <Select
               label="Badge (optional)"
-              value={form.badge}
+              value={BADGE_OPTIONS.some((b) => b.value === form.badge) ? form.badge : ''}
               onChange={(e) => setForm((c) => ({ ...c, badge: e.target.value }))}
-              placeholder="e.g. Most Popular"
+              options={BADGE_OPTIONS}
             />
           </div>
 
@@ -342,12 +365,21 @@ export default function GiftSetsPage() {
             rows={2}
           />
 
-          <Input
-            label="Cover image URL (optional)"
-            value={form.image}
-            onChange={(e) => setForm((c) => ({ ...c, image: e.target.value }))}
-            placeholder="https://res.cloudinary.com/..."
-          />
+          <div className="space-y-2.5">
+            <p className="text-body-sm font-medium text-ink">Cover image (optional)</p>
+            <ImageUploader
+              max={1}
+              ownerType="content"
+              images={form.image ? [{ id: 'cover', url: form.image }] : []}
+              onChange={(next) => setForm((c) => ({ ...c, image: next?.[0]?.url || '' }))}
+            />
+            <Input
+              label="Or paste cover image URL"
+              value={form.image}
+              onChange={(e) => setForm((c) => ({ ...c, image: e.target.value }))}
+              placeholder="https://res.cloudinary.com/..."
+            />
+          </div>
 
           <div className="rounded-lg border border-outline-variant/70 bg-surface-low/40 p-4 space-y-4">
             <p className="text-label-sm font-bold uppercase tracking-wider text-ink-muted">Pricing Rules</p>
