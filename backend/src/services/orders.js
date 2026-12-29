@@ -133,7 +133,8 @@ async function resolveLine(line, { counter = false } = {}) {
     }
 
     const qty = Math.max(1, Number(line.qty) || 1)
-    const allowedSizesLower = (pkg.allowedSizes ?? []).map((s) => String(s).trim().toLowerCase())
+    const normalizeSizeKey = (s = '') => String(s).replace(/\s+/g, '').trim().toLowerCase()
+    const allowedSizesNorm = (pkg.allowedSizes ?? []).map(normalizeSizeKey).filter(Boolean)
     const allowedTiersLower = (pkg.allowedTiers ?? []).map((t) => String(t).trim().toLowerCase())
 
     const resolvedItems = []
@@ -157,12 +158,12 @@ async function resolveLine(line, { counter = false } = {}) {
 
       const wantedSize = String(sub.size ?? sub.volume ?? '').trim()
       const vol = wantedSize
-        ? prod.volumes.find((entry) => entry.size.toLowerCase() === wantedSize.toLowerCase())
+        ? prod.volumes.find((entry) => normalizeSizeKey(entry.size) === normalizeSizeKey(wantedSize))
         : prod.volumes[0]
       if (!vol) {
         throw unprocessable(`${prod.name} is not available in ${wantedSize}.`)
       }
-      if (allowedSizesLower.length > 0 && !allowedSizesLower.includes(String(vol.size).trim().toLowerCase())) {
+      if (allowedSizesNorm.length > 0 && !allowedSizesNorm.includes(normalizeSizeKey(vol.size))) {
         throw unprocessable(`${vol.size} is not allowed in ${pkg.name}. Allowed: ${pkg.allowedSizes.join(', ')}.`)
       }
       if (pkg.maxItemPrice != null && Number(vol.price) > Number(pkg.maxItemPrice)) {

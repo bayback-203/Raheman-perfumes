@@ -9,6 +9,10 @@ import { useCatalogueProducts } from '@/store/catalogueStore'
 import useCartStore from '@/store/cartStore'
 import useUiStore, { toast } from '@/store/uiStore'
 
+function normalizeSizeKey(size = '') {
+  return String(size).replace(/\s+/g, '').trim().toLowerCase()
+}
+
 function parseMl(size = '') {
   const match = String(size).match(/(\d+(?:\.\d+)?)\s*ml/i)
   if (match) return Number(match[1]) || 0
@@ -106,7 +110,7 @@ export function GiftSetBuilder({ onHasPackages, className = '' }) {
 
   const eligibleOptions = useMemo(() => {
     if (!activePkg) return []
-    const allowedSizesLower = (activePkg.allowedSizes ?? []).map((s) => String(s).trim().toLowerCase())
+    const allowedSizesNorm = (activePkg.allowedSizes ?? []).map(normalizeSizeKey).filter(Boolean)
     const allowedTiersLower = (activePkg.allowedTiers ?? []).map((t) => String(t).trim().toLowerCase())
     const q = search.trim().toLowerCase()
 
@@ -121,7 +125,7 @@ export function GiftSetBuilder({ onHasPackages, className = '' }) {
       }
 
       const validVolumes = (product.volumes ?? []).filter((vol) => {
-        if (allowedSizesLower.length > 0 && !allowedSizesLower.includes(String(vol.size).trim().toLowerCase())) {
+        if (allowedSizesNorm.length > 0 && !allowedSizesNorm.includes(normalizeSizeKey(vol.size))) {
           return false
         }
         if (activePkg.maxItemPrice != null && Number(vol.price) > Number(activePkg.maxItemPrice)) {
