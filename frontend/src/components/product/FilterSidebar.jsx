@@ -67,7 +67,8 @@ export function FilterSidebar({
   const allProducts = useCatalogueStore((state) => state.products)
 
   const selectedTiers = Array.isArray(filters.tier) ? filters.tier : []
-  const showQuantity = selectedTiers.length > 0 && !selectedTiers.includes('Original')
+  const isOnlyOriginal = selectedTiers.length > 0 && selectedTiers.every((t) => String(t).toLowerCase() === 'original')
+  const showQuantity = !isOnlyOriginal
 
   const quantityOptions = useMemo(() => {
     if (!showQuantity) return []
@@ -76,7 +77,7 @@ export function FilterSidebar({
     for (const p of allProducts) {
       if (!p || p.comingSoon || p.status === 'Draft') continue
       const t = String(p.tier ?? '').toLowerCase()
-      if (!tierSet.has(t)) continue
+      if (tierSet.size > 0 ? !tierSet.has(t) : t === 'original') continue
       for (const vol of p.volumes ?? []) {
         const key = String(vol.size ?? '').replace(/\s+/g, '').trim().toLowerCase()
         if (!key) continue
@@ -104,7 +105,7 @@ export function FilterSidebar({
 
   const isOpen = (id) => openSections.includes(id)
   const toggleSection = (id) =>
-    setOpenSections((current) => (current.includes(id) ? current.filter((entry) => entry !== id) : [...current, id]))
+    setOpenSections((current) => (current.includes(id) ? [] : [id]))
 
   const patch = (key, value) => onChange?.({ ...filters, [key]: value })
 
