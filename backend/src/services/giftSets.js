@@ -13,14 +13,29 @@ export function parseMl(size = '') {
 
 export function serializeGiftSet(doc) {
   if (!doc) return null
+  const boxMode = doc.boxMode === 'fixed' ? 'fixed' : 'custom'
+  const fixedItems = Array.isArray(doc.fixedItems)
+    ? doc.fixedItems.map((entry) => ({
+        productId: String(entry.product?._id ?? entry.product ?? ''),
+        name: entry.name || '',
+        slug: entry.slug || '',
+        size: entry.size || '',
+        price: Number(entry.price) || 0,
+        mrp: Number(entry.mrp) || Number(entry.price) || 0,
+        image: entry.image || '',
+        qty: Math.max(1, Number(entry.qty) || 1),
+      }))
+    : []
   return {
     id: String(doc._id),
+    boxMode,
     name: doc.name,
     slug: doc.slug,
     badge: doc.badge || '',
     description: doc.description || '',
     image: doc.image || '',
-    pricingMode: doc.pricingMode || 'fixed',
+    fixedItems,
+    pricingMode: boxMode === 'fixed' ? 'fixed' : doc.pricingMode || 'fixed',
     boxPrice: Number(doc.boxPrice) || 0,
     boxFee: Number(doc.boxFee) || 0,
     discountPercent: Number(doc.discountPercent) || 0,
@@ -87,20 +102,44 @@ async function assertUniqueName(name, excludeId = null) {
   }
 }
 
+function normalizeFixedItems(items) {
+  if (!Array.isArray(items)) return []
+  return items
+    .filter((entry) => entry && (entry.productId || entry.product) && entry.name && entry.size)
+    .map((entry) => ({
+      product: entry.productId || entry.product,
+      name: String(entry.name).trim(),
+      slug: String(entry.slug || '').trim(),
+      size: String(entry.size).trim(),
+      price: Math.max(0, Number(entry.price) || 0),
+      mrp: Math.max(0, Number(entry.mrp) || Number(entry.price) || 0),
+      image: String(entry.image || '').trim(),
+      qty: Math.max(1, Math.floor(Number(entry.qty) || 1)),
+    }))
+}
+
 export async function create(input) {
   const trimmedName = input.name.trim()
   await assertUniqueName(trimmedName)
-  const minBottles = Math.max(1, Math.floor(Number(input.minBottles) || 1))
-  const maxBottles = Math.max(minBottles, Math.floor(Number(input.maxBottles) || minBottles))
+  const boxMode = input.boxMode === 'fixed' ? 'fixed' : 'custom'
+  const fixedItems = boxMode === 'fixed' ? normalizeFixedItems(input.fixedItems) : []
+  if (boxMode === 'fixed' && fixedItems.length === 0) {
+    throw conflict('Please select at least 1 fragrance for a Fixed Mode gift box.')
+  }
+  const fixedTotalBottles = fixedItems.reduce((sum, entry) => sum + entry.qty, 0)
+  const minBottles = boxMode === 'fixed' ? fixedTotalBottles : Math.max(1, Math.floor(Number(input.minBottles) || 1))
+  const maxBottles = boxMode === 'fixed' ? fixedTotalBottles : Math.max(minBottles, Math.floor(Number(input.maxBottles) || minBottles))
   const slug = await uniqueSlug(input.slug || trimmedName)
 
   const doc = await GiftSetPackage.create({
+    boxMode,
     name: trimmedName,
     slug,
     badge: (input.badge || '').trim(),
     description: (input.description || '').trim(),
     image: (input.image || '').trim(),
-    pricingMode: input.pricingMode === 'sum' ? 'sum' : 'fixed',
+    fixedItems,
+    pricingMode: boxMode === 'fixed' ? 'fixed' : input.pricingMode === 'sum' ? 'sum' : 'fixed',
     boxPrice: Math.max(0, Number(input.boxPrice) || 0),
     boxFee: Math.max(0, Number(input.boxFee) || 0),
     discountPercent: Math.min(100, Math.max(0, Number(input.discountPercent) || 0)),
@@ -127,6 +166,21 @@ export async function update(id, input) {
     const trimmedName = input.name.trim()
     await assertUniqueName(trimmedName, doc._id)
     doc.name = trimmedName
+  }
+  if (input.boxMode !== undefined) {
+    doc.boxMode = input.boxMode === 'fixed' ? 'fixed' : 'custom'
+  }
+  if (input.fixedItems !== undefined) {
+    doc.fixedItems = normalizeFixedItems(input.fixedItems)
+  }
+  if (doc.boxMode === 'fixed') {
+    if (!doc.fixedItems || doc.fixedItems.length === 0) {
+      throw conflict('Please select at least 1 fragrance for a Fixed Mode gift box.')
+    }
+    const fixedTotal = doc.fixedItems.reduce((sum, entry) => sum + entry.qty, 0)
+    doc.pricingMode = 'fixed'
+    doc.minBottles = fixedTotal
+    doc.maxBottles = fixedTotal
   }
   if (input.slug !== undefined && input.slug.trim()) {
     doc.slug = await uniqueSlug(input.slug, doc._id)

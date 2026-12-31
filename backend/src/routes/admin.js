@@ -1336,13 +1336,26 @@ router.delete(
 
 /* ─────────────────────────────────────────────────────────── gift sets ──── */
 
+const fixedItemBody = z.object({
+  productId: z.string().trim().regex(/^[a-f0-9]{24}$/i),
+  name: safeStr.pipe(z.string().min(1).max(120)),
+  slug: safeStr.pipe(z.string().max(140)).optional().default(''),
+  size: safeStr.pipe(z.string().min(1).max(30)),
+  price: z.coerce.number().nonnegative().optional().default(0),
+  mrp: z.coerce.number().nonnegative().optional().default(0),
+  image: z.string().trim().max(500).optional().default(''),
+  qty: z.coerce.number().int().min(1).max(20).optional().default(1),
+})
+
 const giftSetBody = z
   .object({
+    boxMode: z.enum(['custom', 'fixed']).optional().default('custom'),
     name: safeStr.pipe(z.string().min(1, 'A gift set needs a name.').max(120)),
     slug: safeStr.pipe(z.string().max(140)).optional(),
     badge: safeStr.pipe(z.string().max(40)).optional().default(''),
     description: safeStr.pipe(z.string().max(500)).optional().default(''),
     image: z.string().trim().max(500).optional().default(''),
+    fixedItems: z.array(fixedItemBody).max(20).optional().default([]),
     pricingMode: z.enum(['fixed', 'sum']).optional().default('fixed'),
     boxPrice: z.coerce.number().nonnegative().optional().default(0),
     boxFee: z.coerce.number().nonnegative().optional().default(0),

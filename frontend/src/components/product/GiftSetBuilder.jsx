@@ -280,17 +280,152 @@ export function GiftSetBuilder({ onHasPackages, className = '' }) {
                   </span>
                 </div>
 
-                <p className="mt-1 truncate text-[11px] font-medium text-brand-goldDark">
-                  {[
-                    pkg.maxTotalMl != null ? `Max ${pkg.maxTotalMl}ml` : null,
-                    pkg.maxTotalPrice != null ? `Up to ${formatPrice(pkg.maxTotalPrice)}` : null,
-                  ]
-                    .filter(Boolean)
-                    .join(' · ') || 'Customize Box'}
-                </p>
+                <div className="mt-auto flex items-end justify-between gap-2 pt-2">
+                  <p className="truncate text-[11px] font-medium text-brand-goldDark">
+                    {pkg.boxMode === 'fixed'
+                      ? `${(pkg.fixedItems || []).length} Fixed Scents`
+                      : [
+                          pkg.maxTotalMl != null ? `Max ${pkg.maxTotalMl}ml` : null,
+                          pkg.maxTotalPrice != null ? `Up to ${formatPrice(pkg.maxTotalPrice)}` : null,
+                        ]
+                          .filter(Boolean)
+                          .join(' · ') || 'Customize Box'}
+                  </p>
+                  <span
+                    className={cn(
+                      'shrink-0 rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider',
+                      pkg.boxMode === 'fixed'
+                        ? 'bg-brand-charcoal text-brand-gold'
+                        : 'border border-brand-gold/50 bg-[#FFF8EA] text-brand-goldDark',
+                    )}
+                  >
+                    {pkg.boxMode === 'fixed' ? 'Fixed' : 'Custom'}
+                  </span>
+                </div>
               </div>
             </article>
           ))}
+        </div>
+      </section>
+    )
+  }
+
+  // ── STEP 2A: Fixed Box Contents View ──────────────────────────────────────
+  if (activePkg.boxMode === 'fixed') {
+    const fixedItems = Array.isArray(activePkg.fixedItems) ? activePkg.fixedItems : []
+    const fixedTotalMl = fixedItems.reduce((sum, entry) => sum + parseMl(entry.size) * (entry.qty || 1), 0)
+    const fixedSumMrp = fixedItems.reduce(
+      (sum, entry) => sum + Number(entry.mrp || entry.price || 0) * (entry.qty || 1),
+      0,
+    )
+    const fixedPrice = Math.max(0, Number(activePkg.boxPrice) || 0)
+
+    const handleAddFixedBox = () => {
+      addGiftSet(activePkg, fixedItems, { totalMl: fixedTotalMl, note: note.trim() })
+      toast({
+        title: 'Fixed Gift Box added to bag',
+        description: `${activePkg.name} · ${fixedItems.length} bottles`,
+      })
+      exitFormat()
+      openCartDrawer()
+    }
+
+    return (
+      <section className={cn('shell pt-6 pb-12', className)}>
+        <div className="mb-5">
+          <button
+            type="button"
+            onClick={exitFormat}
+            className="inline-flex items-center gap-1.5 text-label-sm font-bold uppercase tracking-wider text-brand-goldDark hover:text-brand-charcoal"
+          >
+            <Icon name="chevron-left" className="h-4 w-4" />
+            All Gift Boxes
+          </button>
+        </div>
+
+        <div className="grid gap-8 lg:grid-cols-[0.9fr_1.1fr]">
+          <div className="overflow-hidden rounded-2xl border border-[#EFE3CF] bg-white p-3 shadow-card">
+            <div className="aspect-square overflow-hidden rounded-xl bg-brand-cream">
+              <img
+                src={activePkg.image || '/pillar-combos.jpg'}
+                alt={activePkg.name}
+                className="h-full w-full object-cover"
+              />
+            </div>
+          </div>
+
+          <div className="flex flex-col rounded-2xl border border-[#EFE3CF] bg-gradient-to-b from-white via-[#FFFDF9] to-[#FDF6EB] p-6 shadow-card">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="rounded-full bg-brand-charcoal px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-brand-gold">
+                Fixed
+              </span>
+              {activePkg.badge && (
+                <span className="rounded-full bg-[#3E6B48] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
+                  {activePkg.badge}
+                </span>
+              )}
+            </div>
+
+            <h2 className="mt-2 font-serif text-headline-md font-semibold text-brand-charcoal">
+              {activePkg.name}
+            </h2>
+
+            <div className="mt-2 flex items-baseline gap-2.5">
+              {fixedSumMrp > fixedPrice && (
+                <span className="text-base text-[#C81E1E] line-through">{formatPrice(fixedSumMrp)}</span>
+              )}
+              <span className="font-inter text-2xl font-semibold text-brand-charcoal">
+                {formatPrice(fixedPrice)}
+              </span>
+            </div>
+
+            {activePkg.description && (
+              <p className="mt-3 text-body-sm leading-relaxed text-brand-muted">{activePkg.description}</p>
+            )}
+
+            <div className="mt-5 border-t border-brand-border/70 pt-4">
+              <p className="text-xs font-bold uppercase tracking-wider text-brand-goldDark">
+                Included in this box ({fixedItems.length} bottles{fixedTotalMl > 0 ? ` · ${fixedTotalMl}ml` : ''})
+              </p>
+              <div className="mt-3 space-y-2">
+                {fixedItems.map((entry, idx) => (
+                  <div
+                    key={`${entry.productId}-${idx}`}
+                    className="flex items-center justify-between gap-3 rounded-lg border border-brand-border bg-white px-3.5 py-2.5"
+                  >
+                    <div className="min-w-0">
+                      <p className="truncate text-body-sm font-semibold text-brand-charcoal">
+                        {idx + 1}. {entry.name}
+                      </p>
+                      <p className="text-xs text-brand-muted">{entry.size}</p>
+                    </div>
+                    <span className="shrink-0 text-xs font-medium text-brand-muted">Included</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="mt-5 border-t border-brand-border/70 pt-4">
+              <label className="block text-[11px] font-semibold uppercase tracking-wider text-brand-muted">
+                Gift card note (optional)
+              </label>
+              <input
+                type="text"
+                maxLength={180}
+                value={note}
+                onChange={(e) => setNote(e.target.value)}
+                placeholder="Write a message for the recipient…"
+                className="mt-1.5 w-full rounded-lg border border-brand-border bg-white px-3 py-2 text-body-sm text-brand-charcoal outline-none focus:border-brand-gold"
+              />
+
+              {activePkg.terms && <p className="mt-2.5 text-xs text-brand-muted">{activePkg.terms}</p>}
+
+              <Button variant="primary" className="mt-5 w-full" onClick={handleAddFixedBox}>
+                <Icon name="bag" className="h-4 w-4" />
+                Add Fixed Gift Box · {formatPrice(fixedPrice)}
+              </Button>
+            </div>
+          </div>
         </div>
       </section>
     )

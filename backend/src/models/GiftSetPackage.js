@@ -9,14 +9,33 @@ import { baseOptions } from './options.js'
  *  - "Build Your Box Under ₹1,500" — sum pricing with 10% off, 2–4 bottles, max ₹1,500 total value.
  */
 export const GIFT_SET_PRICING_MODES = ['fixed', 'sum']
+export const GIFT_SET_BOX_MODES = ['custom', 'fixed']
+
+const fixedItemSchema = new Schema(
+  {
+    product: { type: Schema.Types.ObjectId, ref: 'Product', required: true },
+    name: { type: String, required: true, trim: true },
+    slug: { type: String, default: '', trim: true },
+    size: { type: String, required: true, trim: true },
+    price: { type: Number, default: 0, min: 0 },
+    mrp: { type: Number, default: 0, min: 0 },
+    image: { type: String, default: '', trim: true },
+    qty: { type: Number, default: 1, min: 1 },
+  },
+  { _id: false },
+)
 
 const giftSetPackageSchema = new Schema(
   {
+    boxMode: { type: String, enum: GIFT_SET_BOX_MODES, default: 'custom' },
     name: { type: String, required: true, trim: true },
     slug: { type: String, required: true, unique: true, lowercase: true, trim: true },
     badge: { type: String, default: '', trim: true },
     description: { type: String, default: '', trim: true },
     image: { type: String, default: '', trim: true },
+
+    // Fixed box contents (when boxMode === 'fixed')
+    fixedItems: { type: [fixedItemSchema], default: [] },
 
     // Pricing rule
     pricingMode: { type: String, enum: GIFT_SET_PRICING_MODES, default: 'fixed' },

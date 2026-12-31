@@ -119,17 +119,30 @@ async function resolveLine(line, { counter = false } = {}) {
     }
   }
 
-  // Custom Gift Set Package built by shopper from live stock
+  // Custom or Fixed Gift Set Package
   if (line.giftSetPackageId) {
     const pkg = await GiftSetPackage.findById(line.giftSetPackageId)
     if (!pkg || !pkg.active) throw unprocessable('This gift set package is no longer available.')
 
-    const rawItems = Array.isArray(line.giftSetItems) ? line.giftSetItems : []
+    const isFixedBox = pkg.boxMode === 'fixed'
+    const rawItems = isFixedBox
+      ? (pkg.fixedItems ?? []).map((entry) => ({
+          productId: String(entry.product),
+          slug: entry.slug,
+          size: entry.size,
+          qty: entry.qty || 1,
+        }))
+      : Array.isArray(line.giftSetItems)
+        ? line.giftSetItems
+        : []
     const totalBottles = rawItems.reduce((sum, entry) => sum + Math.max(1, Number(entry.qty) || 1), 0)
-    if (totalBottles < pkg.minBottles || totalBottles > pkg.maxBottles) {
+    if (!isFixedBox && (totalBottles < pkg.minBottles || totalBottles > pkg.maxBottles)) {
       throw unprocessable(
         `${pkg.name} requires ${pkg.minBottles === pkg.maxBottles ? `exactly ${pkg.minBottles}` : `${pkg.minBottles}–${pkg.maxBottles}`} bottles (you selected ${totalBottles}).`,
       )
+    }
+    if (isFixedBox && totalBottles === 0) {
+      throw unprocessable(`${pkg.name} has no items configured.`)
     }
 
     const qty = Math.max(1, Number(line.qty) || 1)
@@ -152,7 +165,7 @@ async function resolveLine(line, { counter = false } = {}) {
       if (!prod || prod.status !== 'Active') {
         throw unprocessable(`One of the selected fragrances in ${pkg.name} is unavailable.`)
       }
-      if (allowedTiersLower.length > 0 && !allowedTiersLower.includes(String(prod.tier).toLowerCase())) {
+      if (!isFixedBox && allowedTiersLower.length > 0 && !allowedTiersLower.includes(String(prod.tier).toLowerCase())) {
         throw unprocessable(`${prod.name} (${prod.tier}) is not eligible for ${pkg.name}.`)
       }
 
@@ -163,10 +176,10 @@ async function resolveLine(line, { counter = false } = {}) {
       if (!vol) {
         throw unprocessable(`${prod.name} is not available in ${wantedSize}.`)
       }
-      if (allowedSizesNorm.length > 0 && !allowedSizesNorm.includes(normalizeSizeKey(vol.size))) {
+      if (!isFixedBox && allowedSizesNorm.length > 0 && !allowedSizesNorm.includes(normalizeSizeKey(vol.size))) {
         throw unprocessable(`${vol.size} is not allowed in ${pkg.name}. Allowed: ${pkg.allowedSizes.join(', ')}.`)
       }
-      if (pkg.maxItemPrice != null && Number(vol.price) > Number(pkg.maxItemPrice)) {
+      if (!isFixedBox && pkg.maxItemPrice != null && Number(vol.price) > Number(pkg.maxItemPrice)) {
         throw unprocessable(`${prod.name} (${vol.size} · ₹${vol.price}) exceeds the ₹${pkg.maxItemPrice} per-bottle limit for ${pkg.name}.`)
       }
 
@@ -198,15 +211,15 @@ async function resolveLine(line, { counter = false } = {}) {
       })
     }
 
-    if (pkg.maxTotalMl != null && totalMl > Number(pkg.maxTotalMl)) {
+    if (!isFixedBox && pkg.maxTotalMl != null && totalMl > Number(pkg.maxTotalMl)) {
       throw unprocessable(`${pkg.name} has a maximum capacity of ${pkg.maxTotalMl}ml (selected ${totalMl}ml).`)
     }
-    if (pkg.maxTotalPrice != null && sumPrice > Number(pkg.maxTotalPrice)) {
+    if (!isFixedBox && pkg.maxTotalPrice != null && sumPrice > Number(pkg.maxTotalPrice)) {
       throw unprocessable(`${pkg.name} allows bottles worth up to ₹${pkg.maxTotalPrice} (selected ₹${sumPrice}).`)
     }
 
     const unitPrice =
-      pkg.pricingMode === 'fixed'
+      isFixedBox || pkg.pricingMode === 'fixed'
         ? Math.max(0, Number(pkg.boxPrice) || 0)
         : Math.max(0, sumPrice - Math.round((sumPrice * (Number(pkg.discountPercent) || 0)) / 100) + (Number(pkg.boxFee) || 0))
 
