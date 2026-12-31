@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { useNavigate, useParams } from '@/components/ui/AppLink'
 import cn from '@/lib/cn'
 import { formatPrice } from '@/lib/format'
 import { Icon } from '@/components/ui/Icon'
@@ -46,17 +47,30 @@ function computeGiftSetPrice(pkg, selectedItems) {
  * Step 2: Sticky compact progress bar + full-width 6-column shop-style grid.
  */
 export function GiftSetBuilder({ onHasPackages, className = '' }) {
+  const { boxSlug } = useParams()
+  const navigate = useNavigate()
   const products = useCatalogueProducts()
   const addGiftSet = useCartStore((s) => s.addGiftSet)
   const openCartDrawer = useUiStore((s) => s.openCartDrawer)
 
   const [packages, setPackages] = useState([])
   const [loading, setLoading] = useState(true)
-  const [activePkg, setActivePkg] = useState(null)
   const [selected, setSelected] = useState([])
   const [search, setSearch] = useState('')
   const [tierFilter, setTierFilter] = useState('All')
   const [note, setNote] = useState('')
+
+  const activePkg = useMemo(
+    () => (boxSlug ? packages.find((p) => p.slug === boxSlug) ?? null : null),
+    [boxSlug, packages],
+  )
+
+  useEffect(() => {
+    setSelected([])
+    setTierFilter('All')
+    setSearch('')
+    setNote('')
+  }, [boxSlug])
 
   useEffect(() => {
     let cancelled = false
@@ -83,18 +97,11 @@ export function GiftSetBuilder({ onHasPackages, className = '' }) {
   }, [onHasPackages])
 
   const enterFormat = (pkg) => {
-    setActivePkg(pkg)
-    setSelected([])
-    setTierFilter('All')
-    setSearch('')
-    setNote('')
+    navigate(`/combos/${pkg.slug}`)
   }
 
   const exitFormat = () => {
-    setActivePkg(null)
-    setSelected([])
-    setSearch('')
-    setNote('')
+    navigate('/combos')
   }
 
   const availableTiers = useMemo(() => {

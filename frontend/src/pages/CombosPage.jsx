@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { useParams } from '@/components/ui/AppLink'
 import { ShopBanner } from '@/components/product/ShopBanner'
 import { GiftSetBuilder } from '@/components/product/GiftSetBuilder'
 import { CatalogueView } from '@/components/product/CatalogueView'
@@ -11,6 +12,7 @@ import { useCombos, useCatalogueLoading } from '@/store/catalogueStore'
  * Curated Combos & Gift Sets page (`/combos`).
  */
 export function CombosPage() {
+  const { boxSlug } = useParams()
   const dedicatedCombos = useCombos()
   const loading = useCatalogueLoading()
   const [hasGiftFormats, setHasGiftFormats] = useState(false)
@@ -25,7 +27,7 @@ export function CombosPage() {
     title: 'Perfume Combos & Gift Sets',
     description:
       'Shop curated perfume combos and fragrance gift sets at Raheman Perfumes. Pair complementary scents, save on bundles and gift luxury fragrances.',
-    canonical: '/combos',
+    canonical: boxSlug ? `/combos/${boxSlug}` : '/combos',
     image: '/pillar-combos.jpg',
   })
   const breadcrumbSchema = useMemo(
@@ -39,7 +41,7 @@ export function CombosPage() {
   )
   useJsonLd('breadcrumb', breadcrumbSchema)
 
-  const showCatalogue = !hasGiftFormats || dedicatedCombos.length > 0
+  const showCatalogue = !boxSlug && (!hasGiftFormats || dedicatedCombos.length > 0)
 
   return (
     <>

@@ -58,6 +58,7 @@ export function AppRoutes() {
         <Route path="search" element={<SearchResultsPage />} />
         <Route path="offers" element={<OffersPage />} />
         <Route path="combos" element={<CombosPage />} />
+        <Route path="combos/:boxSlug" element={<CombosPage />} />
 
         {/* Transaction */}
         <Route path="cart" element={<CartPage />} />
